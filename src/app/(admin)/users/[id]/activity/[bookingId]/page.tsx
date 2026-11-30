@@ -21,17 +21,21 @@ export default function BookingActivityDetailPage() {
     <div
       style={{
         display: 'flex',
-        gap: '20px',
         width: '100%',
-        paddingBottom: '48px',
+        height: '100%',
+        overflow: 'hidden',
         fontFamily: 'Rubik, var(--font-outfit), sans-serif',
       }}
     >
       {/* Left Column: Order, Location, Payment, Tracking */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
@@ -320,21 +324,21 @@ export default function BookingActivityDetailPage() {
         </div>
       </div>
 
-      {/* Right Column: Mini Activity History matching Figma Image 3 */}
+      {/* Right Column: Mini Activity History (Rule 11 Split Layout) */}
       <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '280px',
           flexShrink: 0,
-          backgroundColor: cardBg,
-          borderRadius: '16px',
-          border: `1px solid ${borderColor}`,
-          padding: '18px',
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '20px 24px 80px 24px',
           display: 'flex',
           flexDirection: 'column',
           gap: '14px',
-          height: 'fit-content',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
-        className="hide-on-mobile"
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <h4 style={{ fontSize: '14px', fontWeight: 700, color: textColor, margin: 0 }}>

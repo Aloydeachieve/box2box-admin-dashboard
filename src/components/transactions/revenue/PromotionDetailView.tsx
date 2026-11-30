@@ -144,25 +144,27 @@ export const PromotionDetailView: React.FC<PromotionDetailViewProps> = ({
     <div
       style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '24px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '80px',
       }}
     >
-      {/* 2-Column Responsive Layout: Left Main Column & Border-Divided Right Activity Sidebar */}
+      {/* Main Left Column (Scrollable on its own, scrollbar at separating line) */}
       <div
+        className="custom-scrollbar"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 280px',
-          gap: '32px',
-          alignItems: 'stretch',
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
         }}
       >
-        {/* Main Left Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Top Overview Container */}
           <div
             style={{
@@ -358,12 +360,12 @@ export const PromotionDetailView: React.FC<PromotionDetailViewProps> = ({
           <div
             style={{
               border: `1px solid ${borderColor}`,
-              borderRadius: '12px',
-              overflow: 'hidden',
+              borderRadius: '16px',
+              overflow: 'visible',
               backgroundColor: 'transparent',
             }}
           >
-            <div style={{ overflowX: 'auto', width: '100%' }}>
+            <div style={{ overflow: 'visible', width: '100%' }}>
               <table
                 style={{
                   width: '100%',
@@ -423,65 +425,71 @@ export const PromotionDetailView: React.FC<PromotionDetailViewProps> = ({
                 </tbody>
               </table>
             </div>
+          </div>
 
-            {/* Pagination Controls */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '12px 20px',
-                borderTop: `1px solid ${borderColor}`,
-                fontSize: '12px',
-                color: subtextColor,
-              }}
-            >
-              <span>1 - 100 of 5,000,045</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button
-                  type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: subtextColor,
-                    cursor: 'pointer',
-                    padding: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: textColor,
-                    cursor: 'pointer',
-                    padding: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
+          {/* Decoupled Pagination directly under table on page background (Rule 1) */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              marginTop: '14px',
+              fontSize: '12px',
+              color: subtextColor,
+            }}
+          >
+            <span>1 - 100 of 5,000,045</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                style={{
+                  background: 'none',
+                  border: `1px solid ${borderColor}`,
+                  borderRadius: '6px',
+                  padding: '4px 6px',
+                  color: subtextColor,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <button
+                type="button"
+                style={{
+                  background: 'none',
+                  border: `1px solid ${borderColor}`,
+                  borderRadius: '6px',
+                  padding: '4px 6px',
+                  color: textColor,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronRight size={14} />
+              </button>
             </div>
           </div>
-        </div>
+      </div>
 
-        {/* Right Sidebar: Continuous Vertical Line & Activity History Feed */}
-        <aside
-          style={{
-            borderLeft: `1px solid ${borderColor}`,
-            paddingLeft: '24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '20px',
-            alignSelf: 'stretch',
-          }}
-        >
+      {/* Right Sidebar: Continuous Vertical Line & Activity History Feed (Rule 11) */}
+      <aside
+        className="custom-scrollbar hide-on-mobile"
+        style={{
+          width: '280px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
+        }}
+      >
           <div
             style={{
               fontSize: '14px',
@@ -551,7 +559,6 @@ export const PromotionDetailView: React.FC<PromotionDetailViewProps> = ({
             ))}
           </div>
         </aside>
-      </div>
 
       {/* Promotion Filter Modal */}
       <PromotionFilterModal

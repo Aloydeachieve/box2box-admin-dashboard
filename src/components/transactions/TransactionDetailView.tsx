@@ -17,10 +17,15 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
   initialStatus,
 }) => {
   const router = useRouter();
-  const { isLightMode, setOnFundWalletClick } = useAdmin();
+  const {
+    isLightMode,
+    setOnFundWalletClick,
+    setIsFundWalletActive,
+    setFundWalletLabel,
+  } = useAdmin();
 
   // State
-  const [txnType, setTxnType] = useState<'earning' | 'deposit' | 'withdrawal' | 'booking'>('booking');
+  const [txnType, setTxnType] = useState<'earning' | 'deposit' | 'withdrawal' | 'booking' | 'subscription'>('booking');
   const [status, setStatus] = useState<'Successful' | 'Failed' | 'Pending'>('Successful');
   const [showFundWalletModal, setShowFundWalletModal] = useState(false);
 
@@ -42,7 +47,7 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
       else detectedType = 'booking';
     }
 
-    if (detectedType === 'earning' || detectedType === 'deposit' || detectedType === 'withdrawal') {
+    if (detectedType === 'earning' || detectedType === 'deposit' || detectedType === 'withdrawal' || detectedType === 'subscription') {
       setTxnType(detectedType);
     } else {
       setTxnType('booking');
@@ -54,6 +59,23 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
       setStatus('Successful');
     }
   }, [initialType, initialStatus, transactionId]);
+
+  // Sync fund wallet / refund button active/inactive state and label
+  useEffect(() => {
+    const isActive = status === 'Failed' || status === 'Pending';
+    setIsFundWalletActive(isActive);
+
+    if (txnType === 'subscription') {
+      setFundWalletLabel('Refund');
+    } else {
+      setFundWalletLabel('Fund wallet');
+    }
+
+    return () => {
+      setIsFundWalletActive(false);
+      setFundWalletLabel('Fund wallet');
+    };
+  }, [status, txnType, setIsFundWalletActive, setFundWalletLabel]);
 
   // Connect "Fund wallet" button from header to modal
   useEffect(() => {
@@ -88,27 +110,28 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
     <div
       style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '24px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '80px',
       }}
     >
-      {/* 2-Column Responsive Layout with Continuous Dividing Line */}
+      {/* Main Middle Column */}
       <div
+        className="custom-scrollbar"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 280px',
-          gap: '32px',
-          alignItems: 'stretch',
-          minHeight: 'calc(100vh - 140px)',
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
         }}
       >
-        {/* Main Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Section 1: Transaction Information */}
+        {/* Section 1: Transaction Information */}
           <div
             style={{
               borderRadius: '16px',
@@ -161,7 +184,67 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
             </div>
 
             {/* Row 1: Metadata chips based on Type */}
-            {txnType === 'earning' ? (
+            {txnType === 'subscription' ? (
+              /* Image 5: Subscription Payment Details */
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontSize: '13px',
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <span style={{ color: subtextColor }}>Transaction type</span>
+                  <strong style={{ color: textColor, fontWeight: 600 }}>Subscription</strong>
+                  <span style={{ color: subtextColor, margin: '0 4px' }}>|</span>
+                  <span style={{ color: subtextColor }}>Card</span>
+                  <strong style={{ color: textColor, fontWeight: 600 }}>Mastercard | 2098****898</strong>
+                  <span style={{ color: subtextColor, margin: '0 4px' }}>|</span>
+                  <span style={{ color: subtextColor }}>Date</span>
+                  <strong style={{ color: textColor, fontWeight: 600 }}>
+                    Aug 02, 2024 | 11:56 AM
+                  </strong>
+                  <span style={{ color: subtextColor, margin: '0 4px' }}>|</span>
+                  <span style={{ color: subtextColor }}>Amount</span>
+                  <strong style={{ color: textColor, fontWeight: 600 }}>₦300,000</strong>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontSize: '13px',
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <span style={{ color: subtextColor }}>Processing time</span>
+                  <strong style={{ color: textColor, fontWeight: 600 }}>15s</strong>
+                  <span style={{ color: subtextColor, margin: '0 4px' }}>|</span>
+                  <span
+                    onClick={navigateToUserBookings}
+                    style={{ color: subtextColor, cursor: 'pointer' }}
+                  >
+                    User
+                  </span>
+                  <strong
+                    onClick={navigateToUserBookings}
+                    style={{
+                      color: textColor,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    Aku Cynthia
+                  </strong>
+                </div>
+              </>
+            ) : txnType === 'earning' ? (
               /* Image 3: Earnings Details */
               <>
                 <div
@@ -466,7 +549,34 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
                 fontSize: '13px',
               }}
             >
-              {txnType === 'earning' ? (
+              {txnType === 'subscription' ? (
+                /* Image 5: Subscription Payment Breakdown */
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: subtextColor }}>Payment type</span>
+                    <span style={{ color: textColor, fontWeight: 500 }}>Basic plan sub</span>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: subtextColor }}>Amount</span>
+                    <span style={{ color: textColor, fontWeight: 500 }}>₦299,950</span>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: subtextColor }}>Tax</span>
+                    <span style={{ color: textColor, fontWeight: 500 }}>₦50</span>
+                  </div>
+
+                  <div style={{ height: '1px', backgroundColor: borderColor, margin: '4px 0' }} />
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ color: subtextColor, fontSize: '13.5px' }}>Total</span>
+                    <span style={{ color: textColor, fontWeight: 700, fontSize: '16px' }}>
+                      300,000
+                    </span>
+                  </div>
+                </>
+              ) : txnType === 'earning' ? (
                 /* Image 3: Earnings Payment Breakdown */
                 <>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -533,10 +643,10 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
                     <span style={{ color: textColor, fontWeight: 500 }}>Bank transfer</span>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  {/* <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: subtextColor }}>Account</span>
                     <span style={{ color: textColor, fontWeight: 500 }}>8907134685 | GTB</span>
-                  </div>
+                  </div> */}
 
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span style={{ color: subtextColor }}>Amount</span>
@@ -597,19 +707,110 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
               )}
             </div>
           </div>
-        </div>
+          {/* Section 3: Report (Figma Image 2 - Failed Deposit Transaction) */}
+          {txnType === 'deposit' && status === 'Failed' && (
+            <div
+              style={{
+                borderRadius: '16px',
+                border: `1px solid ${borderColor}`,
+                backgroundColor: 'transparent',
+                padding: '22px 24px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '14px',
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  color: textColor,
+                  margin: 0,
+                }}
+              >
+                Report
+              </h2>
 
-        {/* Right Sidebar: Continuous Vertical Line & Activity History Feed */}
-        <aside
-          style={{
-            borderLeft: `1px solid ${borderColor}`,
-            paddingLeft: '24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '18px',
-            alignSelf: 'stretch',
-          }}
-        >
+              {/* R-123456 and Pending pill */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span style={{ fontSize: '13px', color: subtextColor }}>R-123456</span>
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: '#F59E0B',
+                    backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                    padding: '2px 8px',
+                    borderRadius: '4px',
+                  }}
+                >
+                  Pending
+                </span>
+              </div>
+
+              {/* Title */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <span style={{ fontSize: '12px', color: subtextColor }}>Title</span>
+                <strong style={{ fontSize: '13.5px', fontWeight: 600, color: textColor }}>
+                  Deposit successful at bank
+                </strong>
+              </div>
+
+              {/* Description */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <span style={{ fontSize: '12px', color: subtextColor }}>Description</span>
+                <p style={{ fontSize: '13px', color: textColor, margin: 0, lineHeight: 1.5 }}>
+                  Kindly rectify the uncredited funds to my account. I have done the necessary confirmation with my bank and they said it was successful on their end
+                </p>
+              </div>
+
+              {/* Date */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <span style={{ fontSize: '12px', color: subtextColor }}>Date</span>
+                <strong style={{ fontSize: '13px', fontWeight: 600, color: textColor }}>
+                  Aug 15, 2024 | 12:50 PM
+                </strong>
+              </div>
+
+              {/* Image Thumbnail */}
+              <div style={{ marginTop: '6px' }}>
+                <img
+                  src="/image/Container report.svg"
+                  alt="Receipt report thumbnail"
+                  onError={(e) => {
+                    e.currentTarget.src = '/image/cleanliness-report.svg';
+                  }}
+                  style={{
+                    width: '120px',
+                    height: '110px',
+                    borderRadius: '10px',
+                    objectFit: 'cover',
+                    border: `1px solid ${borderColor}`,
+                    display: 'block',
+                  }}
+                />
+              </div>
+            </div>
+          )}
+      </div>
+
+      {/* Right Sidebar: Continuous Vertical Line & Activity History Feed */}
+      <aside
+        className="custom-scrollbar hide-on-mobile"
+        style={{
+          width: '280px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '18px',
+          boxSizing: 'border-box',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
+        }}
+      >
           <div
             style={{
               fontSize: '14px',
@@ -621,7 +822,62 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            {txnType === 'earning' ? (
+            {txnType === 'subscription' ? (
+              /* Image 5: Subscription Renewal Activity */
+              <>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600, color: textColor }}>
+                    Subscription renewed successfully
+                  </span>
+                  <span style={{ fontSize: '12px', color: subtextColor }}>
+                    ₦300,000 billed to user&apos;s card
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
+                    <span style={{ fontSize: '11px', color: subtextColor }}>System</span>
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        color: subtextColor,
+                        border: `1px solid ${borderColor}`,
+                        padding: '1px 6px',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      Auto
+                    </span>
+                  </div>
+                  <span style={{ fontSize: '11px', color: subtextColor }}>
+                    March 15, 2026 | 13:25
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600, color: textColor }}>
+                    Subscription renewal initiated
+                  </span>
+                  <span style={{ fontSize: '12px', color: subtextColor }}>
+                    Mastercard 2098****898
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
+                    <span style={{ fontSize: '11px', color: subtextColor }}>System</span>
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        color: subtextColor,
+                        border: `1px solid ${borderColor}`,
+                        padding: '1px 6px',
+                        borderRadius: '4px',
+                      }}
+                    >
+                      Auto
+                    </span>
+                  </div>
+                  <span style={{ fontSize: '11px', color: subtextColor }}>
+                    March 15, 2026 | 13:25
+                  </span>
+                </div>
+              </>
+            ) : txnType === 'earning' ? (
               /* Image 3: Earnings Activity */
               <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                 <span style={{ fontSize: '13px', fontWeight: 600, color: textColor }}>
@@ -647,14 +903,42 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
                 </span>
               </div>
             ) : txnType === 'deposit' ? (
-              /* Image 4: Deposit Activity */
+              /* Image 2 & 4: Deposit Activity */
               <>
+                {status === 'Failed' && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                    <span style={{ fontSize: '13px', fontWeight: 600, color: textColor }}>
+                      Failed transaction report
+                    </span>
+                    <span style={{ fontSize: '12px', color: subtextColor }}>
+                      My deposit was successful but it says faile...
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
+                      <span style={{ fontSize: '11px', color: subtextColor }}>Aku Cynthia</span>
+                      <span
+                        style={{
+                          fontSize: '10.5px',
+                          color: subtextColor,
+                          border: `1px solid ${borderColor}`,
+                          padding: '1px 6px',
+                          borderRadius: '4px',
+                        }}
+                      >
+                        Customer
+                      </span>
+                    </div>
+                    <span style={{ fontSize: '11px', color: subtextColor }}>
+                      March 15, 2026 | 13:25
+                    </span>
+                  </div>
+                )}
+
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                   <span style={{ fontSize: '13px', fontWeight: 600, color: textColor }}>
                     {status === 'Failed' ? 'Transaction failed' : 'Transaction successful'}
                   </span>
                   <span style={{ fontSize: '12px', color: subtextColor }}>
-                    {status === 'Failed' ? 'Deposit failed' : 'Deposit confirmed'}
+                    {status === 'Failed' ? 'Payment not confirmed' : 'Deposit confirmed'}
                   </span>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2px' }}>
                     <span style={{ fontSize: '11px', color: subtextColor }}>System</span>
@@ -892,7 +1176,6 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
             )}
           </div>
         </aside>
-      </div>
 
       {/* Fund Wallet Modal */}
       <FundWalletModal
@@ -901,6 +1184,10 @@ export const TransactionDetailView: React.FC<TransactionDetailViewProps> = ({
         isLightMode={isLightMode}
         amount={displayAmount}
         userName="Aku Cynthia"
+        onSuccess={() => {
+          setStatus('Successful');
+          setIsFundWalletActive(false);
+        }}
       />
     </div>
   );

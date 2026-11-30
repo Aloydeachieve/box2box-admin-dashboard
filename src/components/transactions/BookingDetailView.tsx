@@ -36,27 +36,28 @@ export const BookingDetailView: React.FC<BookingDetailViewProps> = ({
     <div
       style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '24px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '80px',
       }}
     >
-      {/* 2-Column Responsive Layout */}
+      {/* Main Middle Column: Scrollable on its own, scrollbar at separating line */}
       <div
+        className="custom-scrollbar"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 280px',
-          gap: '32px',
-          alignItems: 'stretch',
-          minHeight: 'calc(100vh - 140px)',
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
         }}
       >
-        {/* Main Column: 4 Information Sections matching Image 4 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* Section 1: Order Information */}
+        {/* Section 1: Order Information */}
           <div
             style={{
               borderRadius: '16px',
@@ -570,19 +571,24 @@ export const BookingDetailView: React.FC<BookingDetailViewProps> = ({
               </div>
             </div>
           </div>
-        </div>
+      </div>
 
-        {/* Right Sidebar: Continuous Vertical Line & Activity History Feed */}
-        <aside
-          style={{
-            borderLeft: `1px solid ${borderColor}`,
-            paddingLeft: '24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '18px',
-            alignSelf: 'stretch',
-          }}
-        >
+      {/* Right Sidebar: Continuous Vertical Line & Activity History Feed (Rule 11) */}
+      <aside
+        className="custom-scrollbar hide-on-mobile"
+        style={{
+          width: '280px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '18px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
+        }}
+      >
           <div
             style={{
               fontSize: '14px',
@@ -737,7 +743,6 @@ export const BookingDetailView: React.FC<BookingDetailViewProps> = ({
             </div>
           </div>
         </aside>
-      </div>
     </div>
   );
 };

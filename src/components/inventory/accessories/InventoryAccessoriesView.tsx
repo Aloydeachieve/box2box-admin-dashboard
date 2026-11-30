@@ -684,12 +684,12 @@ export const InventoryAccessoriesView: React.FC = () => {
           borderRadius: '16px',
           border: `1px solid ${borderColor}`,
           backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
-          overflow: 'hidden',
+          overflow: 'visible',
         }}
       >
           {/* TAB 1: ACCESSORIES TABLE (Matching Image 3) */}
           {activeTab === 'Accessories' && (
-            <div style={{ overflowX: 'auto' }}>
+            <div style={{ overflowX: 'visible' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
                   <tr
@@ -722,7 +722,7 @@ export const InventoryAccessoriesView: React.FC = () => {
                       <tr
                         key={row.id}
                         style={{
-                          borderBottom: `1px solid ${borderColor}`,
+                          borderBottom: index === filteredAccessories.length - 1 ? 'none' : `1px solid ${borderColor}`,
                           fontSize: '13px',
                           color: textColor,
                         }}
@@ -821,10 +821,9 @@ export const InventoryAccessoriesView: React.FC = () => {
                               onClick={(e) => e.stopPropagation()}
                               style={{
                                 position: 'absolute',
-                                ...(isNearBottom
-                                  ? { bottom: '100%', marginBottom: '4px' }
-                                  : { top: '100%', marginTop: '4px' }),
                                 right: '18px',
+                                top: isNearBottom ? 'auto' : '100%',
+                                bottom: isNearBottom ? '32px' : 'auto',
                                 backgroundColor: dropdownBg,
                                 border: `1px solid ${borderColor}`,
                                 borderRadius: '10px',
@@ -990,7 +989,7 @@ export const InventoryAccessoriesView: React.FC = () => {
                       <tr
                         key={row.id}
                         style={{
-                          borderBottom: `1px solid ${borderColor}`,
+                          borderBottom: index === filteredStock.length - 1 ? 'none' : `1px solid ${borderColor}`,
                           fontSize: '13px',
                           color: textColor,
                         }}
@@ -1088,10 +1087,9 @@ export const InventoryAccessoriesView: React.FC = () => {
                               onClick={(e) => e.stopPropagation()}
                               style={{
                                 position: 'absolute',
-                                ...(isNearBottom
-                                  ? { bottom: '100%', marginBottom: '4px' }
-                                  : { top: '100%', marginTop: '4px' }),
                                 right: '18px',
+                                top: isNearBottom ? 'auto' : '100%',
+                                bottom: isNearBottom ? '32px' : 'auto',
                                 backgroundColor: dropdownBg,
                                 border: `1px solid ${borderColor}`,
                                 borderRadius: '10px',
@@ -1197,7 +1195,7 @@ export const InventoryAccessoriesView: React.FC = () => {
                       <tr
                         key={row.id}
                         style={{
-                          borderBottom: `1px solid ${borderColor}`,
+                          borderBottom: index === filteredCategories.length - 1 ? 'none' : `1px solid ${borderColor}`,
                           fontSize: '13px',
                           color: textColor,
                         }}
@@ -1261,10 +1259,9 @@ export const InventoryAccessoriesView: React.FC = () => {
                               onClick={(e) => e.stopPropagation()}
                               style={{
                                 position: 'absolute',
-                                ...(isNearBottom
-                                  ? { bottom: '100%', marginBottom: '4px' }
-                                  : { top: '100%', marginTop: '4px' }),
                                 right: '18px',
+                                top: isNearBottom ? 'auto' : '100%',
+                                bottom: isNearBottom ? '32px' : 'auto',
                                 backgroundColor: dropdownBg,
                                 border: `1px solid ${borderColor}`,
                                 borderRadius: '10px',
@@ -1332,63 +1329,61 @@ export const InventoryAccessoriesView: React.FC = () => {
               </table>
             </div>
           )}
+        </div>
 
-          {/* Table Footer: Pagination matching Images 3, 4, 5 */}
-          <div
-            style={{
-              padding: '16px 20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderTop: `1px solid ${borderColor}`,
-              fontSize: '13px',
-              color: subtextColor,
-            }}
-          >
-            <div>
-              1 -{' '}
-              {activeTab === 'Accessories'
-                ? filteredAccessories.length
-                : activeTab === 'Stock'
-                ? filteredStock.length
-                : filteredCategories.length}{' '}
-              of 5,000,045
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                aria-label="Previous page"
-                style={{
-                  background: 'none',
-                  border: `1px solid ${borderColor}`,
-                  borderRadius: '6px',
-                  color: subtextColor,
-                  cursor: 'pointer',
-                  padding: '4px 6px',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <ChevronLeft size={14} />
-              </button>
-              <button
-                type="button"
-                aria-label="Next page"
-                style={{
-                  background: 'none',
-                  border: `1px solid ${borderColor}`,
-                  borderRadius: '6px',
-                  color: subtextColor,
-                  cursor: 'pointer',
-                  padding: '4px 6px',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <ChevronRight size={14} />
-              </button>
-            </div>
+        {/* Decoupled Pagination (Rule 1) */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            marginTop: '14px',
+            fontSize: '12px',
+            color: subtextColor,
+          }}
+        >
+          <span>
+            1 -{' '}
+            {activeTab === 'Accessories'
+              ? filteredAccessories.length
+              : activeTab === 'Stock'
+              ? filteredStock.length
+              : filteredCategories.length}{' '}
+            of 5,000,045
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              aria-label="Previous page"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                color: subtextColor,
+                cursor: 'pointer',
+                padding: '4px 6px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next page"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                color: subtextColor,
+                cursor: 'pointer',
+                padding: '4px 6px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
           </div>
         </div>
 

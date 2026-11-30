@@ -128,7 +128,7 @@ export const SubscriptionDetailsFilterModal: React.FC<SubscriptionDetailsFilterM
               margin: 0,
             }}
           >
-            Filter
+            Filter Table
           </h3>
           <button
             type="button"
@@ -150,15 +150,6 @@ export const SubscriptionDetailsFilterModal: React.FC<SubscriptionDetailsFilterM
             <X size={14} />
           </button>
         </div>
-
-        {/* Hairline Divider */}
-        <div
-          style={{
-            height: '1px',
-            backgroundColor: borderColor,
-            marginBottom: '16px',
-          }}
-        />
 
         {/* Tabs - Type 4 clean underline tabs */}
         <div

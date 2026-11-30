@@ -10,6 +10,7 @@ interface FundWalletModalProps {
   isLightMode?: boolean;
   amount?: string;
   userName?: string;
+  onSuccess?: () => void;
 }
 
 export const FundWalletModal: React.FC<FundWalletModalProps> = ({
@@ -18,6 +19,7 @@ export const FundWalletModal: React.FC<FundWalletModalProps> = ({
   isLightMode = false,
   amount = '299,950',
   userName = 'Aku Cynthia',
+  onSuccess,
 }) => {
   const [note, setNote] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
@@ -37,6 +39,7 @@ export const FundWalletModal: React.FC<FundWalletModalProps> = ({
     e.preventDefault();
     if (!isFormValid) return;
     setIsSuccess(true);
+    onSuccess?.();
   };
 
   const handleClose = () => {
@@ -197,7 +200,7 @@ export const FundWalletModal: React.FC<FundWalletModalProps> = ({
                 }}
               >
                 <span>Fund wallet</span>
-                {isFormValid && <Box2BoxPulsingBadge size={14} inverted={false} />}
+                <Box2BoxPulsingBadge size={14} inverted={false} />
               </button>
             </div>
           </form>

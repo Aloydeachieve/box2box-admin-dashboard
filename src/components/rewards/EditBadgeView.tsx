@@ -77,22 +77,29 @@ export const EditBadgeView: React.FC<EditBadgeViewProps> = ({ badgeId }) => {
     <div
       style={{
         display: 'flex',
-        gap: '24px',
         width: '100%',
-        alignItems: 'flex-start',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '60px',
       }}
     >
       {/* LEFT COLUMN: THE 3 SECTION CARDS */}
       <form
         onSubmit={handleUpdateBadge}
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
+          gap: '20px',
+        }}
+      >
           gap: '20px',
         }}
       >
@@ -498,17 +505,20 @@ export const EditBadgeView: React.FC<EditBadgeViewProps> = ({ badgeId }) => {
       </form>
 
       {/* RIGHT COLUMN: Badge summary with text "Unlocked after making 3 bookings" matching Figma Image 5 */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '260px',
           flexShrink: 0,
-          paddingTop: '6px',
-          paddingLeft: '24px',
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          alignSelf: 'stretch',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <span
@@ -530,7 +540,7 @@ export const EditBadgeView: React.FC<EditBadgeViewProps> = ({ badgeId }) => {
         >
           Unlocked after making <span style={{ color: '#22C55E' }}>3</span> bookings
         </span>
-      </div>
+      </aside>
 
       {/* 4 Modals for the Form */}
       <SelectAppModal

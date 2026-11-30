@@ -573,7 +573,7 @@ export const CreateRevenueRuleView: React.FC = () => {
             }}
           >
             <span>Create rule</span>
-            {isValid && <Box2BoxPulsingBadge size={14} inverted={false} />}
+            <Box2BoxPulsingBadge size={14} inverted={false} />
           </button>
         </div>
       </form>

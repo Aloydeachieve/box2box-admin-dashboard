@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { Search, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAdmin } from '@/components/layout/AdminContext';
 import { ToastNotification } from '@/components/common/ToastNotification';
@@ -78,33 +77,28 @@ export const InventoryLogView: React.FC = () => {
     <div
       style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '24px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '60px',
       }}
     >
-      {/* 2-COLUMN SECTION: LEFT MAIN CONTENT + RIGHT ALERTS SIDEBAR */}
+      {/* LEFT COLUMN: HEADER + STATS + CHARTS + 3 TABLES */}
       <div
+        className="custom-scrollbar"
         style={{
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
+          flexDirection: 'column',
           gap: '24px',
-          width: '100%',
-          alignItems: 'flex-start',
         }}
       >
-        {/* LEFT COLUMN: HEADER + STATS + CHARTS + 3 TABLES */}
-        <div
-          style={{
-            flex: 1,
-            minWidth: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '24px',
-          }}
-        >
           {/* 1. TOP HEADER ROW (Inside Left Column) */}
           <div
             style={{
@@ -283,12 +277,11 @@ export const InventoryLogView: React.FC = () => {
                 backgroundColor: cardBg,
                 borderRadius: '16px',
                 border: `1px solid ${borderColor}`,
-                overflow: 'hidden',
-                marginBottom: '28px',
+                overflow: 'visible',
               }}
             >
               {/* Table */}
-              <div style={{ overflowX: 'auto', width: '100%' }}>
+              <div style={{ overflowX: 'auto', overflowY: 'visible', width: '100%' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '850px' }}>
                 <thead>
                   <tr style={{ backgroundColor: tableHeaderBg, borderBottom: `1px solid ${borderColor}` }}>
@@ -322,10 +315,13 @@ export const InventoryLogView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredBoxModels.map((row) => (
+                  {filteredBoxModels.map((row, index) => (
                     <tr
                       key={row.id}
-                      style={{ borderBottom: `1px solid ${borderColor}`, transition: 'background-color 0.15s ease' }}
+                      style={{
+                        borderBottom: index === filteredBoxModels.length - 1 ? 'none' : `1px solid ${borderColor}`,
+                        transition: 'background-color 0.15s ease',
+                      }}
                       onMouseOver={(e) =>
                         (e.currentTarget.style.backgroundColor = isLightMode ? '#F9FAFB' : 'rgba(255, 255, 255, 0.03)')
                       }
@@ -349,12 +345,10 @@ export const InventoryLogView: React.FC = () => {
                               flexShrink: 0,
                             }}
                           >
-                            <Image
+                            <img
                               src={row.image || '/image/closed cabinet.svg'}
                               alt={row.model}
-                              width={32}
-                              height={32}
-                              style={{ objectFit: 'contain' }}
+                              style={{ width: '32px', height: '32px', objectFit: 'contain' }}
                             />
                           </div>
                           <div>
@@ -417,55 +411,56 @@ export const InventoryLogView: React.FC = () => {
                 </tbody>
               </table>
             </div>
+          </div>
 
-            {/* Pagination */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingTop: '8px',
-                fontSize: '11px',
-                color: subtextColor,
-              }}
-            >
-              <span>1 - 100 of 5,000,045</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <button
-                  type="button"
-                  style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '6px',
-                    border: `1px solid ${borderColor}`,
-                    backgroundColor: 'transparent',
-                    color: subtextColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <ChevronLeft size={14} />
-                </button>
-                <button
-                  type="button"
-                  style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '6px',
-                    border: `1px solid ${borderColor}`,
-                    backgroundColor: 'transparent',
-                    color: subtextColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <ChevronRight size={14} />
-                </button>
-              </div>
+          {/* Decoupled Pagination (Rule 1) */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              marginTop: '10px',
+              marginBottom: '28px',
+              fontSize: '11px',
+              color: subtextColor,
+            }}
+          >
+            <span>1 - 100 of 5,000,045</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                style={{
+                  width: '26px',
+                  height: '26px',
+                  borderRadius: '6px',
+                  border: `1px solid ${borderColor}`,
+                  backgroundColor: 'transparent',
+                  color: subtextColor,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <button
+                type="button"
+                style={{
+                  width: '26px',
+                  height: '26px',
+                  borderRadius: '6px',
+                  border: `1px solid ${borderColor}`,
+                  backgroundColor: 'transparent',
+                  color: subtextColor,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <ChevronRight size={14} />
+              </button>
             </div>
           </div>
 
@@ -542,8 +537,8 @@ export const InventoryLogView: React.FC = () => {
               backgroundColor: cardBg,
               borderRadius: '16px',
               border: `1px solid ${borderColor}`,
-              overflow: 'hidden',
-              marginBottom: '28px',
+              overflow: 'visible',
+              marginBottom: '14px',
             }}
           >
             {/* Table */}
@@ -581,10 +576,13 @@ export const InventoryLogView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredAccessories.map((row) => (
+                  {filteredAccessories.map((row, index) => (
                     <tr
                       key={row.id}
-                      style={{ borderBottom: `1px solid ${borderColor}`, transition: 'background-color 0.15s ease' }}
+                      style={{
+                        borderBottom: index === filteredAccessories.length - 1 ? 'none' : `1px solid ${borderColor}`,
+                        transition: 'background-color 0.15s ease',
+                      }}
                       onMouseOver={(e) =>
                         (e.currentTarget.style.backgroundColor = isLightMode ? '#F9FAFB' : 'rgba(255, 255, 255, 0.03)')
                       }
@@ -608,7 +606,7 @@ export const InventoryLogView: React.FC = () => {
                               flexShrink: 0,
                             }}
                           >
-                            <Image
+                            <img
                               src={row.image || '/image/box1.png'}
                               alt={row.name}
                               width={32}
@@ -676,55 +674,53 @@ export const InventoryLogView: React.FC = () => {
                 </tbody>
               </table>
             </div>
+          </div>
 
-            {/* Pagination */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingTop: '8px',
-                fontSize: '11px',
-                color: subtextColor,
-              }}
-            >
-              <span>1 - 100 of 5,000,045</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <button
-                  type="button"
-                  style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '6px',
-                    border: `1px solid ${borderColor}`,
-                    backgroundColor: 'transparent',
-                    color: subtextColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <ChevronLeft size={14} />
-                </button>
-                <button
-                  type="button"
-                  style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '6px',
-                    border: `1px solid ${borderColor}`,
-                    backgroundColor: 'transparent',
-                    color: subtextColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <ChevronRight size={14} />
-                </button>
-              </div>
+          {/* Decoupled Pagination (Rule 1) */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              fontSize: '12px',
+              color: subtextColor,
+              marginBottom: '28px',
+            }}
+          >
+            <span>1 - 100 of 5,000,045</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                aria-label="Previous page"
+                style={{
+                  background: 'none',
+                  border: `1px solid ${borderColor}`,
+                  borderRadius: '6px',
+                  color: subtextColor,
+                  cursor: 'pointer',
+                  padding: '4px 6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next page"
+                style={{
+                  background: 'none',
+                  border: `1px solid ${borderColor}`,
+                  borderRadius: '6px',
+                  color: subtextColor,
+                  cursor: 'pointer',
+                  padding: '4px 6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronRight size={14} />
+              </button>
             </div>
           </div>
 
@@ -801,8 +797,8 @@ export const InventoryLogView: React.FC = () => {
               backgroundColor: cardBg,
               borderRadius: '16px',
               border: `1px solid ${borderColor}`,
-              overflow: 'hidden',
-              marginBottom: '28px',
+              overflow: 'visible',
+              marginBottom: '14px',
             }}
           >
             {/* Table: Part | Category | Status | No. Available | No. Installed | No. Faulty */}
@@ -831,10 +827,13 @@ export const InventoryLogView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredParts.map((row) => (
+                  {filteredParts.map((row, index) => (
                     <tr
                       key={row.id}
-                      style={{ borderBottom: `1px solid ${borderColor}`, transition: 'background-color 0.15s ease' }}
+                      style={{
+                        borderBottom: index === filteredParts.length - 1 ? 'none' : `1px solid ${borderColor}`,
+                        transition: 'background-color 0.15s ease',
+                      }}
                       onMouseOver={(e) =>
                         (e.currentTarget.style.backgroundColor = isLightMode ? '#F9FAFB' : 'rgba(255, 255, 255, 0.03)')
                       }
@@ -858,7 +857,7 @@ export const InventoryLogView: React.FC = () => {
                               flexShrink: 0,
                             }}
                           >
-                            <Image
+                            <img
                               src={row.image || '/image/box1.png'}
                               alt={row.name}
                               width={32}
@@ -914,72 +913,76 @@ export const InventoryLogView: React.FC = () => {
                 </tbody>
               </table>
             </div>
+          </div>
 
-            {/* Pagination */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingTop: '8px',
-                fontSize: '11px',
-                color: subtextColor,
-              }}
-            >
-              <span>1 - 100 of 5,000,045</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <button
-                  type="button"
-                  style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '6px',
-                    border: `1px solid ${borderColor}`,
-                    backgroundColor: 'transparent',
-                    color: subtextColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <ChevronLeft size={14} />
-                </button>
-                <button
-                  type="button"
-                  style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '6px',
-                    border: `1px solid ${borderColor}`,
-                    backgroundColor: 'transparent',
-                    color: subtextColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <ChevronRight size={14} />
-                </button>
-              </div>
+          {/* Decoupled Pagination (Rule 1) */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              fontSize: '12px',
+              color: subtextColor,
+              marginBottom: '28px',
+            }}
+          >
+            <span>1 - 100 of 5,000,045</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                aria-label="Previous page"
+                style={{
+                  background: 'none',
+                  border: `1px solid ${borderColor}`,
+                  borderRadius: '6px',
+                  color: subtextColor,
+                  cursor: 'pointer',
+                  padding: '4px 6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next page"
+                style={{
+                  background: 'none',
+                  border: `1px solid ${borderColor}`,
+                  borderRadius: '6px',
+                  color: subtextColor,
+                  cursor: 'pointer',
+                  padding: '4px 6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronRight size={14} />
+              </button>
             </div>
           </div>
-        </div>
-
-        {/* RIGHT COLUMN: ALERTS SIDEBAR (Clean arrangement, no inner border cards) */}
-        <div
-          style={{
-            width: '270px',
-            flexShrink: 0,
-            borderLeft: `1px solid ${borderColor}`,
-            paddingLeft: '20px',
-          }}
-          className="inventory-log-alerts-sidebar"
-        >
-          <InventoryLogAlerts isLightMode={isLightMode} />
-        </div>
       </div>
+
+      {/* RIGHT COLUMN: ALERTS SIDEBAR (Clean arrangement, no inner border cards) */}
+      <aside
+        className="custom-scrollbar hide-on-mobile inventory-log-alerts-sidebar"
+        style={{
+          width: '280px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
+        }}
+      >
+        <InventoryLogAlerts isLightMode={isLightMode} />
+      </aside>
 
       {/* MODALS */}
       <BoxModelsFilterModal

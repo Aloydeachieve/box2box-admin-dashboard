@@ -87,19 +87,23 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ orderId }) => 
     <div
       style={{
         display: 'flex',
-        gap: '24px',
         width: '100%',
-        alignItems: 'stretch',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '60px',
       }}
     >
       {/* LEFT COLUMN: 4 INDEPENDENT BLOCKS MATCHING FIGMA */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
@@ -131,18 +135,21 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ orderId }) => 
       </div>
 
       {/* RIGHT COLUMN: ACTIVITY HISTORY SIDEBAR WITH FULL-HEIGHT DIVIDER LINE */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile order-detail-activity-sidebar"
         style={{
-          width: '270px',
+          width: '280px',
           flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          paddingLeft: '20px',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
-          alignSelf: 'stretch',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
-        className="order-detail-activity-sidebar"
       >
         <h3
           style={{
@@ -180,7 +187,7 @@ export const OrderDetailView: React.FC<OrderDetailViewProps> = ({ orderId }) => 
             March 15, 2026 | 15:25
           </div>
         </div>
-      </div>
+      </aside>
 
       {/* Refund Order Modal */}
       <RefundOrderModal

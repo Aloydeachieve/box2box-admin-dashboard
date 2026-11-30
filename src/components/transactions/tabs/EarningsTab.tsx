@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { EarningsFilterState } from '../modals/EarningsFilterModal';
 
@@ -156,16 +157,16 @@ export const EarningsTab: React.FC<EarningsTabProps> = ({
         ))}
       </div>
 
-      {/* Table Card */}
+      {/* Table Card (Rule 1: rows only) */}
       <div
         style={{
           borderRadius: '16px',
           border: `1px solid ${borderColor}`,
           backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
-          overflow: 'hidden',
+          overflow: 'visible',
         }}
       >
-        <div style={{ width: '100%', overflowX: 'auto' }}>
+        <div style={{ width: '100%', overflow: 'visible' }}>
           <table
             style={{
               width: '100%',
@@ -195,11 +196,13 @@ export const EarningsTab: React.FC<EarningsTabProps> = ({
               </tr>
             </thead>
             <tbody>
-              {filteredItems.map((item) => (
+              {filteredItems.map((item, index) => {
+                const isLast = index === filteredItems.length - 1;
+                return (
                 <tr
                   key={item.id}
                   style={{
-                    borderBottom: `1px solid ${borderColor}`,
+                    borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
                     transition: 'background-color 0.15s ease',
                   }}
                   onMouseOver={(e) =>
@@ -295,9 +298,58 @@ export const EarningsTab: React.FC<EarningsTabProps> = ({
                     </button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* Decoupled Pagination directly under table on page background (Rule 1) */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          marginTop: '14px',
+          fontSize: '12px',
+          color: subtextColor,
+        }}
+      >
+        <span>1 - 100 of 5,000,045</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <button
+            type="button"
+            disabled
+            style={{
+              background: 'none',
+              border: `1px solid ${borderColor}`,
+              borderRadius: '6px',
+              padding: '4px 6px',
+              color: subtextColor,
+              opacity: 0.5,
+              cursor: 'not-allowed',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <ChevronLeft size={14} />
+          </button>
+          <button
+            type="button"
+            style={{
+              background: 'none',
+              border: `1px solid ${borderColor}`,
+              borderRadius: '6px',
+              padding: '4px 6px',
+              color: textColor,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <ChevronRight size={14} />
+          </button>
         </div>
       </div>
     </div>

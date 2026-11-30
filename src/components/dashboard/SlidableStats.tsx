@@ -55,7 +55,7 @@ export const SlidableStats: React.FC<SlidableStatsProps> = ({ isLightMode = fals
       id: 'users',
       title: 'Users',
       icon: Users,
-      value: '200,000,000',
+      value: '200,',
       subtext: 'Box owners, riders...',
       change: '+4% today',
       isPositive: true,

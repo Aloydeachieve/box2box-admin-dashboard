@@ -104,19 +104,23 @@ export const BadgeDetailView: React.FC<BadgeDetailViewProps> = ({ badgeId }) => 
     <div
       style={{
         display: 'flex',
-        gap: '24px',
         width: '100%',
-        alignItems: 'flex-start',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '60px',
       }}
     >
       {/* LEFT COLUMN: Badge Info Card + Unlock History Table & Stats */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
@@ -364,175 +368,178 @@ export const BadgeDetailView: React.FC<BadgeDetailViewProps> = ({ badgeId }) => 
           ))}
         </div>
 
-        {/* 4. UNLOCK HISTORY TABLE CONTAINER (Decoupled Rule) */}
+        {/* 4. UNLOCK HISTORY TABLE CONTAINER (Rule 1: rows only, lines touch edges) */}
         <div
           style={{
             backgroundColor: cardBg,
             borderRadius: '16px',
             border: `1px solid ${borderColor}`,
-            padding: '20px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
+            overflow: 'visible',
           }}
         >
-          <div style={{ width: '100%', overflowX: 'auto' }}>
+          <div style={{ width: '100%', overflow: 'visible' }}>
             <table
               style={{
                 width: '100%',
                 borderCollapse: 'collapse',
                 textAlign: 'left',
-                minWidth: '700px',
               }}
             >
               <thead>
                 <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
-                  <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>User</th>
+                  <th style={{ padding: '12px 14px 12px 20px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>User</th>
                   <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>User Type</th>
                   <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Rule at Unlock</th>
                   <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Points Awarded</th>
-                  <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Date</th>
+                  <th style={{ padding: '12px 20px 12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Date</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredHistory.map((item) => (
-                  <tr
-                    key={item.id}
-                    style={{
-                      borderBottom: `1px solid ${borderColor}`,
-                      transition: 'background-color 0.15s ease',
-                    }}
-                    onMouseOver={(e) =>
-                      (e.currentTarget.style.backgroundColor = isLightMode ? '#F9FAFB' : 'rgba(255, 255, 255, 0.03)')
-                    }
-                    onMouseOut={(e) =>
-                      (e.currentTarget.style.backgroundColor = 'transparent')
-                    }
-                  >
-                    {/* User */}
-                    <td style={{ padding: '14px 14px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div
-                          style={{
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            backgroundColor: '#374151',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            overflow: 'hidden',
-                            flexShrink: 0,
-                          }}
-                        >
-                          <img
-                            src="/image/order.svg"
-                            alt={item.user.name}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          />
+                {filteredHistory.map((item, index) => {
+                  const isLast = index === filteredHistory.length - 1;
+                  return (
+                    <tr
+                      key={item.id}
+                      style={{
+                        borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
+                        transition: 'background-color 0.15s ease',
+                      }}
+                      onMouseOver={(e) =>
+                        (e.currentTarget.style.backgroundColor = isLightMode ? '#F9FAFB' : 'rgba(255, 255, 255, 0.03)')
+                      }
+                      onMouseOut={(e) =>
+                        (e.currentTarget.style.backgroundColor = 'transparent')
+                      }
+                    >
+                      {/* User */}
+                      <td style={{ padding: '14px 14px 14px 20px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <div
+                            style={{
+                              width: '32px',
+                              height: '32px',
+                              borderRadius: '50%',
+                              backgroundColor: '#374151',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              overflow: 'hidden',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <img
+                              src="/image/order.svg"
+                              alt={item.user.name}
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                            <span style={{ fontSize: '12.5px', fontWeight: 600, color: textColor }}>
+                              {item.user.name}
+                            </span>
+                            <span style={{ fontSize: '11px', color: subtextColor }}>
+                              {item.user.phone}
+                            </span>
+                            <span style={{ fontSize: '11px', color: subtextColor }}>
+                              {item.user.email}
+                            </span>
+                          </div>
                         </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                          <span style={{ fontSize: '12.5px', fontWeight: 600, color: textColor }}>
-                            {item.user.name}
-                          </span>
-                          <span style={{ fontSize: '11px', color: subtextColor }}>
-                            {item.user.phone}
-                          </span>
-                          <span style={{ fontSize: '11px', color: subtextColor }}>
-                            {item.user.email}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    {/* User Type */}
-                    <td style={{ padding: '14px 14px', fontSize: '12.5px', color: textColor }}>
-                      {item.userType}
-                    </td>
+                      {/* User Type */}
+                      <td style={{ padding: '14px 14px', fontSize: '12.5px', color: textColor }}>
+                        {item.userType}
+                      </td>
 
-                    {/* Rule at Unlock */}
-                    <td style={{ padding: '14px 14px', fontSize: '12.5px', color: textColor }}>
-                      {item.ruleAtUnlock}
-                    </td>
+                      {/* Rule at Unlock */}
+                      <td style={{ padding: '14px 14px', fontSize: '12.5px', color: textColor }}>
+                        {item.ruleAtUnlock}
+                      </td>
 
-                    {/* Points Awarded */}
-                    <td style={{ padding: '14px 14px', fontSize: '12.5px', color: textColor, fontWeight: 700 }}>
-                      {item.pointsAwarded}
-                    </td>
+                      {/* Points Awarded */}
+                      <td style={{ padding: '14px 14px', fontSize: '12.5px', color: textColor, fontWeight: 700 }}>
+                        {item.pointsAwarded}
+                      </td>
 
-                    {/* Date */}
-                    <td style={{ padding: '14px 14px', fontSize: '12px', color: subtextColor }}>
-                      {item.date}
-                    </td>
-                  </tr>
-                ))}
+                      {/* Date */}
+                      <td style={{ padding: '14px 20px 14px 14px', fontSize: '12px', color: subtextColor }}>
+                        {item.date}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
+        </div>
 
-          {/* Table Pagination Footer */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingTop: '8px',
-              fontSize: '12px',
-              color: subtextColor,
-            }}
-          >
-            <span>1 - 100 of 5,000,045</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '6px',
-                  border: `1px solid ${borderColor}`,
-                  backgroundColor: innerCardBg,
-                  color: subtextColor,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <ChevronLeft size={14} />
-              </button>
-              <button
-                type="button"
-                style={{
-                  width: '28px',
-                  height: '28px',
-                  borderRadius: '6px',
-                  border: `1px solid ${borderColor}`,
-                  backgroundColor: innerCardBg,
-                  color: textColor,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <ChevronRight size={14} />
-              </button>
-            </div>
+        {/* Decoupled Pagination directly under table on page background (Rule 1) */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            marginTop: '14px',
+            fontSize: '12px',
+            color: subtextColor,
+          }}
+        >
+          <span>1 - 100 of 5,000,045</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              style={{
+                width: '28px',
+                height: '28px',
+                borderRadius: '6px',
+                border: `1px solid ${borderColor}`,
+                backgroundColor: innerCardBg,
+                color: subtextColor,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              style={{
+                width: '28px',
+                height: '28px',
+                borderRadius: '6px',
+                border: `1px solid ${borderColor}`,
+                backgroundColor: innerCardBg,
+                color: textColor,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
           </div>
         </div>
       </div>
 
       {/* RIGHT COLUMN: Activity History Panel matching Figma Image 4 */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '280px',
           flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          paddingLeft: '24px',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
-          alignSelf: 'stretch',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <h3
@@ -625,7 +632,7 @@ export const BadgeDetailView: React.FC<BadgeDetailViewProps> = ({ badgeId }) => 
             </span>
           </div>
         </div>
-      </div>
+      </aside>
 
       {/* Filter Modal */}
       <PointsFilterModal

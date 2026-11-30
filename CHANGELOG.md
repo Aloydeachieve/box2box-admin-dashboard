@@ -9,6 +9,429 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added - 2026-11-30 (Batch 32: Rule 1 Decoupling in Point Usage, Account Management View with Rule 11 Static Right Sidebar & 2FA Flow, Service Countries View with Decoupled Table & Selection Modal, Manage Tutorials Suite with Left-Aligned Forms & Modals)
+- **Point Usage View ([`PointUsageView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/PointUsageView.tsx))**:
+  - Remediated both "Usage breakdown" and "History" tabs to comply with Rule 1.
+  - Table card containers and inner wrappers set to `overflow: 'visible'`.
+  - Removed bottom border on last rows of `<tbody>`.
+  - Decoupled pagination section moved outside table container card directly onto the page background with adjacent `< >` buttons (`gap: '6px'`) and no top divider line.
+- **Account Management View & Security Flow ([`AccountView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/account/AccountView.tsx), [`page.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/app/(admin)/account/page.tsx))**:
+  - Implemented 2-column layout adhering strictly to Rule 11 (Static Right Sidebar Independent Scrolling): central middle column scrolls independently with subtle scrollbar, while Session Log `<aside>` remains fixed with a continuous 1px hairline border from top to bottom.
+  - Left sub-column card: Avatar with online dot indicator, user name "Aku Cynthia", Active badge, detailed meta (Email, Phone, Permissions, Branches, Joined, Last active), horizontal divider, and Active sessions section with "Sign out all" (red) and individual session status/sign out.
+  - Right sub-column:
+    - Security settings: Password row with yellow "Update password" trigger; 2FA row with yellow "Set up 2FA" or red "Disable 2FA" trigger.
+    - Summary stat cards track: Rule 7 edge-to-edge scrolling horizontal track (Active duration: 4hrs, Total actions: 94, Admin Impact: 20%, Inventory Impact: 45%) with "Daily" filter.
+    - Activity history: Contained box with fixed `maxHeight` and independent internal scrolling feed.
+  - Session log static sidebar: Date groups (June 03, June 01, May 28) with login/logout status, locations, devices, and Active pills.
+  - Modals:
+    - [`UpdatePasswordModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/account/modals/UpdatePasswordModal.tsx): Current/New password fields with eye visibility toggles, Discard, and yellow "Update password" button with `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+    - [`Setup2FAModalStep1.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/account/modals/Setup2FAModalStep1.tsx): Secret key display box with copy button and copy toast, SVG QR code, Discard, and yellow "Continue set up" button with `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+    - [`Setup2FAModalStep2.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/account/modals/Setup2FAModalStep2.tsx): 6-digit code input with Paste icon, Discard, and yellow "Complete set up" button with `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+    - [`Disable2FAModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/account/modals/Disable2FAModal.tsx): Warning shield icon, confirmation prompt, Cancel, and red "Disable 2FA" button with `<Box2BoxPulsingBadge size={14} inverted={true} />`.
+- **Service Countries Management ([`CountriesView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/countries/CountriesView.tsx), [`page.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/app/(admin)/countries/page.tsx))**:
+  - Wired header Globe icon button in [`DashboardHeader.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardHeader.tsx) to navigate to `/countries`.
+  - Header with "Service countries", subtitle, and `+ New country` yellow button with `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+  - Rule 1 Table Decoupling: Decoupled search input hangs cleanly above table card on page background.
+  - Decoupled Table Card (`overflow: 'visible'`): Columns for Country (flag + name), Users, Share of Total users, Added by, Service status (interactive toggle), and Allow new intake (interactive toggle).
+  - Decoupled pagination section directly underneath table card with adjacent `< >` buttons.
+  - [`NewCountryModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/countries/modals/NewCountryModal.tsx): Country multi-selector modal with search bar, checkboxes for countries with flags, Rule 8 fixed container height & right-aligned checkboxes, `All` toggle, Discard, and yellow "Add country" button with `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+- **Manage Tutorials Suite ([`TutorialsView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/TutorialsView.tsx), [`UploadTutorialView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/UploadTutorialView.tsx), [`EditTutorialView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/EditTutorialView.tsx))**:
+  - Wired header Film icon button in [`DashboardHeader.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardHeader.tsx) to navigate to `/tutorials`.
+  - `TutorialsView`: 6 stat cards, decoupled table section with "Box Models (3)" tab, search bar, and Filter button. Columns for Video (thumbnail with play overlay + title + description), Uploaded by, App, Visibility toggle, Views, Engagement rate, Last viewed, and 3-dots action menu with Rule 9 upward positioning for bottom rows.
+  - Decoupled pagination directly under table card on page background.
+  - Modals:
+    - [`SelectAppModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/modals/SelectAppModal.tsx): Type 1 selection modal with `All`, `Owner App`, `Customer App`, `Rider App`, Discard, and yellow Save with pulsing badge.
+    - [`TutorialFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/modals/TutorialFilterModal.tsx): Type 4 two-tabbed filter modal (App and Duration) with Rule 8 fixed container height and right-aligned indicators.
+    - [`DeleteTutorialModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/modals/DeleteTutorialModal.tsx): Red trash badge, confirmation prompt, Cancel, and red "Delete video" button with `<Box2BoxPulsingBadge size={14} inverted={true} />`.
+    - [`TutorialDeletedToast.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/modals/TutorialDeletedToast.tsx): Centered toast confirming tutorial deletion.
+  - Left-Aligned Form Layouts:
+    - [`UploadTutorialView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/UploadTutorialView.tsx) (`/tutorials/new`): STRICTLY left-aligned container (`maxWidth: '560px'`), Title, Description, App select dropdown opening `SelectAppModal`, video dropzone with plus icon, Rule 5 inactive button states for "Upload & exit" and "Upload & continue" with `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+    - [`EditTutorialView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/EditTutorialView.tsx) (`/tutorials/[id]/edit`): STRICTLY left-aligned container (`maxWidth: '560px'`), prefilled Title "How to use Bpts", Description, App "Customer, Owner", `/image/transaction-successful.svg` video thumbnail with play overlay and remove icon, and yellow "Update video" button with `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+- **Navigation & Layout Integration ([`DashboardShell.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardShell.tsx), [`DashboardSidebar.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardSidebar.tsx))**:
+  - Bound Stephanie profile card click to navigate to `/account`.
+  - Added header title derivations for `/account` ('Account'), `/countries` ('Service countries'), `/tutorials` ('Manage tutorials'), `/tutorials/new` ('Upload video'), and `/tutorials/[id]/edit` ('Edit video').
+  - Included `/account` in `isSplitLayoutPage` for seamless Rule 11 static right sidebar execution.
+  - Added back chevron navigation for `/tutorials/new` and `/tutorials/[id]/edit` returning to `/tutorials`.
+
+### Added - 2026-11-24 (Batch 31: App-Wide Rule 1 Table Decoupling & Rule 9 Action Dropdown Audit Across Orders, Rewards, Admin Management, Transactions, Revenue Configuration, and Support Reports)
+- **Orders Main View ([`OrdersView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/orders/OrdersView.tsx), Image 1)**:
+  - Eliminated redundant outer wrapper card that encased both the table and pagination.
+  - Table card container exclusively encloses rows and table-internal batch action bars; set `overflow: 'visible'`.
+  - Removed extra divider line under the last row in `<tbody>` (`borderBottom: index === orders.length - 1 ? 'none' : ...`).
+  - Action dropdown menu positions upward for bottom rows (`top: isNearBottom ? 'auto' : '42px'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+  - Decoupled pagination section (`1 - 100 of 5,000,045 < >`) positioned directly underneath the table card on the page background with adjacent chevrons and no top hairline border.
+- **Order Details View ([`OrderItemsSection.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/orders/detail/OrderItemsSection.tsx), [`OrderPaymentSummarySection.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/orders/detail/OrderPaymentSummarySection.tsx), Image 2)**:
+  - `OrderItemsSection`: Removed inner card container padding; moved padding to cells and top batch action bar; set container `overflow: 'visible'`; eliminated last row bottom border; upward action dropdown positioning.
+  - `OrderPaymentSummarySection`: Decoupled "Payment summary" title cleanly above the table card container; footer pills placed cleanly below on the page background; removed last row bottom border.
+- **Rewards Configuration Tables ([`PointsTable.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/PointsTable.tsx), [`BadgesTable.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/BadgesTable.tsx), [`ReferralsTable.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/ReferralsTable.tsx), [`HistoryTable.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/HistoryTable.tsx), Image 3)**:
+  - Removed container `padding: '20px'` across all 4 tables so row dividing borders extend cleanly to container edges.
+  - Table card containers set to `overflow: 'visible'`.
+  - Removed bottom border on last rows of `<tbody>`.
+  - In `PointsTable` and `BadgesTable`: action dropdown menu positions upward on bottom rows (`bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+  - Decoupled pagination section sits cleanly directly below each table card on the page background with adjacent `< >` buttons and no top border.
+- **Rewards Rule & Badge Detail Views ([`PointRuleDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/PointRuleDetailView.tsx), [`BadgeDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/BadgeDetailView.tsx), Images 4 & 5)**:
+  - Removed table card padding; set `overflow: 'visible'`; row borders touch edges.
+  - Removed last row bottom border in `<tbody>`.
+  - Decoupled pagination section moved outside table container card onto the page background with adjacent chevrons and no top border.
+- **Admin Management View ([`AdminManagementView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/admin-mgt/AdminManagementView.tsx), Image 6)**:
+  - Across both Admins and Branches tables: set `overflow: 'visible'`; removed last row bottom border.
+  - Action dropdown menu positions upward on bottom rows (`top: isNearBottom ? 'auto' : '45px'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+  - Decoupled pagination sections positioned directly outside the table cards on the page background with adjacent chevrons.
+- **Transactions Tabs ([`BookingsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/tabs/BookingsTab.tsx), [`EarningsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/tabs/EarningsTab.tsx), [`DepositsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/tabs/DepositsTab.tsx), [`WithdrawalsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/tabs/WithdrawalsTab.tsx), [`SubscriptionsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/tabs/SubscriptionsTab.tsx), [`HardwareSalesTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/tabs/HardwareSalesTab.tsx), Image 7)**:
+  - Across all 6 transaction tabs: table card container set to `overflow: 'visible'`; removed bottom border from the last row in `<tbody>`.
+  - Added decoupled pagination sections directly below each table container on the page background with adjacent `< >` chevrons.
+- **Revenue Configuration Views ([`RevenueRuleDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/RevenueRuleDetailView.tsx), [`PromotionDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/PromotionDetailView.tsx), [`RevenueConfigurationView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/RevenueConfigurationView.tsx), [`SubscriptionPlanDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/SubscriptionPlanDetailView.tsx), Images 8, 9, 10, 11, 12)**:
+  - `RevenueRuleDetailView` & `PromotionDetailView`: Container `overflow: 'visible'`, removed last row bottom border, removed table-internal pagination bar, decoupled pagination outside under table card with adjacent chevrons.
+  - `RevenueConfigurationView`: Replaced `overflowX: 'auto'` with `overflow: 'visible'` across all 3 tables (Revenue Rules, Promotions, Subscriptions); removed bottom border from last rows in `<tbody>`; verified upward dropdown positioning (`zIndex: 50`, `bottom: isLastRows ? '32px' : 'auto'`).
+  - `SubscriptionPlanDetailView`: Container and inner wrapper set to `overflow: 'visible'`, removed last row bottom border, decoupled pagination section outside table card directly onto page background with adjacent `< >` chevrons and no top divider line.
+- **Support Reports Tabs ([`AllReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/AllReportsTab.tsx), [`CleanlinessReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/CleanlinessReportsTab.tsx), [`ParcelMishandlingReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/ParcelMishandlingReportsTab.tsx), [`TheftReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/TheftReportsTab.tsx), [`PaymentReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/PaymentReportsTab.tsx), Image 13)**:
+  - Replaced inner wrapper `overflowX: 'auto'` with `overflow: 'visible'` across all 5 support tabs, preventing horizontal/vertical scrollbars and dropdown clipping on 3-dots action menus.
+  - Removed last row bottom border in `<tbody>`.
+  - Added decoupled pagination sections (`1 - 100 of 5,000,045 < >`) directly below table container cards on the page background with adjacent chevrons.
+
+### Added - 2026-11-24 (Batch 30: Inventory Table Decoupling, Rule 1 Pagination Unification, Rule 9 Upward Action Dropdowns, Container Overflow Normalization, and Next.js Image Component Crash Elimination)
+- **Part Supplier Detail View ([`PartSupplierDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/parts/PartSupplierDetailView.tsx), Images 1 & 2)**:
+  - Separated top supplier header ("Abc Ltd #1234567879...") into an isolated container (`borderRadius: 16px`, `border: 1px solid ${borderColor}`, `padding: 20px 24px`).
+  - Stat cards (Total Parts Purchased, Total Amount Spent, Avg Price Per Part, Total Faulty Parts, Total Available Parts) float directly on the page background without an outer bounding container.
+  - Table container card set to `overflow: 'visible'`.
+  - Removed extra bottom border from the last row in `<tbody>` (`borderBottom: index === parts.length - 1 ? 'none' : ...`).
+  - Action dropdown menu positions upward for bottom rows (`top: isNearBottom ? 'auto' : '100%'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+  - Decoupled pagination section (`1 - 100 of 5,000,045 < >`) moved outside and directly below the table card container on the page background with adjacent chevrons and no divider line.
+- **Part Category Detail View ([`PartCategoryDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/parts/PartCategoryDetailView.tsx), Image 3)**:
+  - Table container set to `overflow: 'visible'`.
+  - Removed extra bottom border from the last row in `<tbody>`.
+  - Action dropdown menu positions upward for bottom rows (`top: isNearBottom ? 'auto' : '100%'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`), eliminating inner table container scrollbars.
+  - Decoupled pagination moved outside and directly below the table card on the page background with adjacent chevrons and no top border line.
+- **Part Detail View ([`PartDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/parts/PartDetailView.tsx), Images 4 & 5)**:
+  - Removed extra wrapping card padding (`padding: '20px'`); set table container to `overflow: 'visible'`.
+  - In both stock locations table and units table: removed bottom border from the last row and removed horizontal divider before pagination.
+  - Action dropdown menu positions upward on bottom rows (`top: isNearBottom ? 'auto' : '100%'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+  - Decoupled pagination placed directly below table container with adjacent `< >` buttons.
+- **Inventory Parts Main View ([`InventoryPartsView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/parts/InventoryPartsView.tsx), Image 7)**:
+  - Removed redundant outer card container that improperly wrapped both table card and pagination.
+  - Table card container set to `overflow: 'visible'`.
+  - Across all 4 tabs (`Parts`, `Stock`, `Category`, `Supplier`): removed extra line under the last row in `<tbody>` and updated dropdown menu to upward positioning (`top: isNearBottom ? 'auto' : '100%'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+  - Decoupled pagination section sits cleanly directly below table container on page background with adjacent `< >` buttons and no top divider line.
+- **Inventory Log View Tables Restoration ([`InventoryLogView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/log/InventoryLogView.tsx), Images 8 & 9)**:
+  - Replaced Next.js `<Image>` with standard HTML `<img>` across Box models, Accessories, and Parts tables, preventing silent image loading crashes and restoring table visibility.
+  - Table container cards set to `overflow: 'visible'`.
+  - Removed extra bottom border from the last row in `<tbody>` across all 3 tables.
+  - Decoupled pagination moved outside each table container directly onto the page background with adjacent chevrons and no `borderTop`.
+- **Inventory Unit Detail View ([`InventoryUnitDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/boxes/InventoryUnitDetailView.tsx), Image 12)**:
+  - Set table card container to `overflow: 'visible'`.
+  - Removed extra bottom border on the last row of `<tbody>`.
+  - Action dropdown ("Replace parts" / "Mark as faulty") positioned upward on bottom rows (`top: isNearBottom ? 'auto' : '100%'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`), preventing dropdown from clipping or hiding behind the container.
+  - Added decoupled pagination directly below the table card on the page background with adjacent chevrons.
+- **Accessory Unit Detail View ([`AccessoryUnitDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/accessories/AccessoryUnitDetailView.tsx), Images 10 & 11)**:
+  - Removed redundant double-nested card container that encased the "Parts" title and an inner table card. "Parts" title now sits cleanly above the table on the page background.
+  - Table container card set to `overflow: 'visible'`.
+  - Removed bottom border on the last row of `<tbody>`.
+  - Action dropdown positioned upward on bottom rows (`top: isNearBottom ? 'auto' : '100%'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+  - Added decoupled pagination directly below the table card with adjacent `< >` buttons on the page background.
+- **Accessory Detail View ([`AccessoryDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/accessories/AccessoryDetailView.tsx))**:
+  - Across both Mode 1 (locations breakdown) and Mode 2 (units breakdown):
+    - Table container card set to `overflow: 'visible'`.
+    - Removed bottom border on the last row of `<tbody>`.
+    - Action dropdown positioned upward on bottom rows (`top: isNearBottom ? 'auto' : '100%'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+    - Decoupled pagination moved outside the table container card onto the page background with adjacent chevrons and no `borderTop`.
+- **Inventory Box Model Detail View ([`InventoryBoxModelDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/boxes/InventoryBoxModelDetailView.tsx))**:
+  - Across both Mode 1 (locations breakdown) and Mode 2 (units breakdown):
+    - Table container card set to `overflow: 'visible'`.
+    - Removed bottom border on the last row of `<tbody>`.
+    - Action dropdown positioned upward on bottom rows (`top: isNearBottom ? 'auto' : '100%'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+    - Decoupled pagination moved outside the table container card onto the page background with adjacent chevrons and no `borderTop`.
+- **Inventory Boxes Main View ([`InventoryBoxesView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/boxes/InventoryBoxesView.tsx)) & Accessories Main View ([`InventoryAccessoriesView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/accessories/InventoryAccessoriesView.tsx))**:
+  - Table container cards set to `overflow: 'visible'`.
+  - Removed bottom border on the last row of `<tbody>` across all tabs.
+  - Action dropdowns positioned upward on bottom rows (`top: isNearBottom ? 'auto' : '100%'`, `bottom: isNearBottom ? '32px' : 'auto'`, `zIndex: 50`).
+  - Decoupled pagination moved outside table container card directly onto the page background with adjacent chevrons and no `borderTop`.
+
+### Added - 2026-11-21 (Batch 29: Universal Rule 11 Split Layout & Independent Right Sidebar Scrolling Across Inventory, Orders, & Rewards)
+- **Global Split Layout Route Registration ([`DashboardShell.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardShell.tsx))**:
+  - Registered all detail, category, unit, log, order, and rewards views in `isSplitLayoutPage`:
+    - `isInventoryDetailPage` (`/inventory/boxes/[modelId]`, `/inventory/boxes/[modelId]/unit/[unitId]`)
+    - `isInventoryAccessoryDetailPage` (`/inventory/accessories/[accessoryId]`)
+    - `isInventoryCategoryDetailPage` (`/inventory/accessories/categories/[categoryId]`)
+    - `isInventoryPartDetailPage` (`/inventory/parts/[partId]`)
+    - `isInventoryPartUnitDetailPage` (`/inventory/parts/[partId]` unit view)
+    - `isInventoryPartCategoryDetailPage` (`/inventory/parts/categories/[categoryId]`)
+    - `isInventoryPartSupplierDetailPage` (`/inventory/parts/suppliers/[supplierId]`)
+    - `isInventoryLogPage` (`/inventory/log`)
+    - `isOrderDetailPage` (`/orders/[orderId]`)
+    - `isPointRuleDetailPage` (`/rewards/rules/[id]`)
+    - `isBadgeDetailPage` (`/rewards/badges/[id]`)
+    - `isCreateBadgePage` (`/rewards/badges/new`)
+    - `isEditBadgePage` (`/rewards/badges/[id]/edit`)
+    - `isCreatePointRulePage` (`/rewards/rules/new`)
+    - `isEditPointRulePage` (`/rewards/rules/[id]/edit`)
+    - `isPointUsagePage` (`/rewards/point-usage`)
+  - Ensures `<main>` applies `padding: 0px` and `overflowY: 'hidden'`, letting each view's middle column scroll independently while right sidebars remain fixed in place.
+- **Inventory Box Management Views ([`InventoryBoxModelDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/boxes/InventoryBoxModelDetailView.tsx), [`InventoryUnitDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/boxes/InventoryUnitDetailView.tsx))**:
+  - Implemented the universal Rule 11 contract: outer container `height: '100%'`, `overflow: 'hidden'`.
+  - Middle column scrolls independently (`height: '100%'`, `overflowY: 'auto'`, `padding: '20px 24px 80px 24px'`, `.custom-scrollbar`).
+  - Right sidebar replaced with `<aside className="custom-scrollbar hide-on-mobile">` (`width: 320px`, `height: '100%'`, `overflowY: 'auto'`, `borderLeft: 1px solid ${borderColor}`, `padding: '20px 24px 80px 24px'`).
+- **Inventory Accessories Views ([`AccessoryDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/accessories/AccessoryDetailView.tsx), [`AccessoryUnitDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/accessories/AccessoryUnitDetailView.tsx), [`CategoryDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/accessories/CategoryDetailView.tsx))**:
+  - Implemented Rule 11 independent scrolling and fixed `<aside>` sidebars across accessory overview, units breakdown, accessory unit detail, and category detail views.
+  - Resolved tag nesting in `AccessoryUnitDetailView.tsx` where premature closing tag caused layout disconnection.
+- **Inventory Parts & Supplier Views ([`PartDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/parts/PartDetailView.tsx), [`PartUnitDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/parts/PartUnitDetailView.tsx), [`PartSupplierDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/parts/PartSupplierDetailView.tsx), [`PartCategoryDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/parts/PartCategoryDetailView.tsx))**:
+  - Implemented Rule 11 independent scrolling and full-height continuous dividing hairline borders with static `<aside>` activity history sidebars across parts overview, unit detail, supplier detail, and parts category detail views.
+- **Inventory Log 2-Column Split View ([`InventoryLogView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/inventory/log/InventoryLogView.tsx))**:
+  - Restructured outer container into independent flex layout: main middle column (header + stats + charts + 3 tables) scrolls independently with `overflowY: 'auto'` and `padding: '20px 24px 80px 24px'`.
+  - Right alerts sidebar converted to `<aside className="custom-scrollbar hide-on-mobile inventory-log-alerts-sidebar">` (`width: 280px`, `height: '100%'`, `overflowY: 'auto'`).
+- **Orders Detail View ([`OrderDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/orders/detail/OrderDetailView.tsx))**:
+  - Converted order detail page into independent Rule 11 flex layout: 4 central content cards scroll independently with scrollbar at dividing line; right activity history sidebar `<aside>` is fixed in place.
+- **Rewards Management Views ([`PointRuleDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/PointRuleDetailView.tsx), [`BadgeDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/BadgeDetailView.tsx), [`CreateBadgeView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/CreateBadgeView.tsx), [`EditBadgeView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/EditBadgeView.tsx), [`CreatePointRuleView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/CreatePointRuleView.tsx), [`EditPointRuleView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/EditPointRuleView.tsx), [`PointUsageView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/PointUsageView.tsx))**:
+  - Detail & Point Usage views: Middle column scrolls independently; right `<aside>` activity history stays static with full-height border.
+  - Creation & Edit views (Rule 4): Form column scrolls independently; right column `<aside>` renders a clean summary header with empty space below and continuous hairline dividing border.
+
+### Added - 2026-11-20 (Batch 28: Fraud Log Irregular Pointed Trends, Translucent Gradients, Staggered Distribution Bars & Rule 11 Verification)
+- **Fraud Log Independent Pointed Trends & Downward Gradients ([`FraudLogView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/FraudLogView.tsx), Figma Image 4)**:
+  - Re-plotted all 5 series lines (`Low Battery Health`, `High Theft Report`, `Suspicious Withdrawals`, `Low Ratings`, `Forced Access`) with independent, non-synchronized trajectories featuring sharp pointed peaks and crossings matching Figma Image 4.
+  - Low Battery Health (Purple) peaks near 1900; Forced Access (Red) exhibits a steep drop followed by a surge; Yellow, Orange, and Teal fluctuate and diverge naturally.
+  - Added SVG gradient area fills with downward translucency (`stopOpacity="0.18"` to `0.0`), pulling toward the bottom grid line without overlapping awkwardly.
+- **Alert Distribution Staggered Progress Bars ([`FraudLogView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/FraudLogView.tsx), Figma Image 4)**:
+  - Replaced narrow locked percentage fills with authentic proportional bar widths matching Figma Image 4:
+    1. `High Theft Report`: 180 (18%) | Width: `55%` (Yellow `#F5C842`)
+    2. `Low Ratings`: 580 (30%) | Width: `72%` (Orange `#F97316`)
+    3. `Suspicious Withdrawals`: 30 (2%) | Width: `30%` (Teal `#06B6D4`)
+    4. `Low Battery Health`: 125 (22%) | Width: `65%` (Purple `#A855F7`)
+    5. `Forced Access`: 450 (42%) | Width: `88%` (Red `#EF4444`)
+- **Universal Static Right Sidebar Verification (Rule 11)**:
+  - Verified and guaranteed station of stillness for right sidebars across Booking Details, Transaction Details, User Profile, Box Management Details, Support Reports, Admin Details, Revenue Configuration, and Fraud Configuration.
+
+### Added - 2026-11-20 (Batch 27: Rule 11 Right Sidebar Staticity, Full-Page Activity Scroll & Spacer Fix, FilterDurationModal, and Left-Aligned Trigger Forms)
+- **Rule 11 Split Layout & Station of Stillness Restoration ([`DashboardShell.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardShell.tsx), [`RevenueConfigurationView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/RevenueConfigurationView.tsx))**:
+  - Expanded `isSplitLayoutPage` in `DashboardShell.tsx` to include all routes with right sidebars (`isBookingDetailPage`, `isTransactionDetailPage`, `isUserProfilePage`, `isSubscriptionUserDetailPage`, `isRevenueRuleDetailPage`, `isPromotionDetailPage`, `isSubscriptionDetailPage`, `isRevenueConfigMainPage`, `isBoxDetailsPage`, `isViewReportPage`, `isAdminDetailPage`, `isSupportReportDetailPage`, `isAlertDetailPage`, `isFraudConfigurationPage`, and inventory detail routes).
+  - Main middle column scrolls independently with vertical scrollbar at the dividing line (`borderLeft: 1px solid ${borderColor}`).
+  - Right sidebar (`<aside>`) remains fixed in place and only scrolls internally if content exceeds screen height, with its scrollbar at the far right edge of the screen.
+- **Activity History Dedicated Page Scroll & Spacer Fix ([`DashboardShell.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardShell.tsx), [`ActivityHistoryView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/ActivityHistoryView.tsx))**:
+  - Gated the bottom 72px phantom spacer in `DashboardShell.tsx` with `!isActivityPage`, eliminating the blank black space at the bottom of full-page activity feeds.
+  - Removed nested scroll containers and bottom padding in `ActivityHistoryView.tsx` to restore smooth, non-truncated single-page scrolling.
+- **Filter Duration Modal ([`FilterDurationModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/modals/FilterDurationModal.tsx), [`ActivityHistoryView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/ActivityHistoryView.tsx), Figma Image 6)**:
+  - Implemented centered modal dialog with circular close `(X)` button, radio items (`Today`, `Last 7 days`, `Last 30 days`, `Last 60 days`, `Custom`) with yellow dot indicators, `Discard` button, and vibrant yellow `Save` button with `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+- **Left-Aligned Trigger Forms & Edit Mode Pruning ([`TriggerForm.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/configuration/TriggerForm.tsx), Figma Images 4 & 8)**:
+  - Shifted trigger form from centered (`margin: 0 auto`) to left-aligned (`margin: 0`, `maxWidth: '820px'`) matching Figma Image 8.
+  - Pruned redundant `Threshold type` input in Edit mode (`mode === 'edit'`) to balance 8 fields into 4 clean rows of 2 (Row 1: Trigger type & Metric, Row 2: Condition & Threshold, Row 3: Time value & Time window, Row 4: Scope & Auto-Event).
+
+### Added - 2026-11-20 (Batch 26: Fraud Alert Configuration Module - Alert Triggers Table, Shared Activity Sidebar, New & Edit Trigger Forms with Floating Labels, Dropdown Cards, Centered Delete Modal & Toast)
+- **Fraud Alert Configuration Main View ([`FraudConfigurationView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/configuration/FraudConfigurationView.tsx), Figma Image 1)**:
+  - Main column layout with `Alert triggers` title, subtitle, and vibrant yellow `+ New Trigger` button equipped with `<Box2BoxPulsingBadge size={14} inverted={false} />` (Rule 2), navigating to `/fraud-alert/configuration/new`.
+  - Alert triggers table featuring columns: `Trigger Type`, `Scope`, `Metric`, `Condition`, `Threshold`, `Time`, `Auto-Event`, `Status` (interactive yellow toggle switches), and `Action` (3-dots menu with `View`, `Edit`, `Delete`).
+  - Right sidebar with shared `Activity history` and `See more` navigation to full activity history (Rule 11 split layout).
+- **Reusable Shared Activity History Sidebar ([`SharedActivityHistorySidebar.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/common/SharedActivityHistorySidebar.tsx))**:
+  - Extracted shared activity history feed component reused between Revenue Configuration and Fraud Alert Configuration.
+- **Full-Page Activity History Scroll Fix ([`DashboardShell.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardShell.tsx), [`ActivityHistoryView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/ActivityHistoryView.tsx))**:
+  - Removed full-page activity view from `isSplitLayoutPage` in `DashboardShell.tsx`, allowing `<main>` to scroll with `overflowY: 'auto'` so activity messages are never truncated below the screen.
+  - Added `height: '100%'` and `overflowY: 'auto'` to `ActivityHistoryView.tsx`.
+- **New & Edit Trigger Forms with Floating Labels & Relative Dropdown Cards ([`TriggerForm.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/configuration/TriggerForm.tsx), Figma Images 2, 3, 4, 5)**:
+  - Single-container form layout with 2 columns of inputs (Rule 10 subtle dark fill `#141416` bounded by 1px border).
+  - Floating labels: labels shift to top-left when focused/filled.
+  - Dropdowns appear directly in front of the clicked field:
+    1. `Trigger type` (Instant-select radio list)
+    2. `Metric` (Instant-select radio list)
+    3. `Condition` (Instant-select radio list)
+    4. `Threshold type` (Instant-select radio list)
+    5. `Time window` (Instant-select radio list)
+    6. `Scope` (Checkboxes with dynamic `Distance (KM)` input note when `Radius` is selected)
+    7. `Auto event` (Multi-select checkboxes)
+  - `Create trigger` button in inactive `#352F17` state with pulsing badge until required fields are filled.
+  - Pre-filled `EditTriggerView.tsx` matching Figma Image 5 with active `Update trigger` button.
+- **Delete Trigger Modal & Centered Custom Deletion Toast ([`DeleteTriggerModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/configuration/modals/DeleteTriggerModal.tsx), [`TriggerDeletedModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/configuration/modals/TriggerDeletedModal.tsx), Figma Image 6)**:
+  - Delete confirmation modal with red circle `X` and red button with pulsing badge (Rule 2).
+  - Centered custom modal dialog in the middle of the screen matching Figma Image 6 right card.
+
+### Added - 2026-11-20 (Batch 25: Fraud Alert Module Strict Figma Alignment - Zero Contrast Rule 6, Pointed Line Charts, Decoupled Pagination, Compact Detail Views & Clean Activity History)
+- **Zero Extra Contrast & Natural Background Enforcement ([`AGENTS.md`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/AGENTS.md) Rule 6)**:
+  - Eliminated all elevated dark gray/contrast `#141416` blocks across cards, stat cards, charts, data tables, and detail containers.
+  - Set all containers to inherit the natural page background (`transparent` / `#0D0D0E`) cleanly demarcated solely by subtle 1px border lines (`rgba(255, 255, 255, 0.08)`).
+- **Time Period Dropdown ([`FraudLogView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/FraudLogView.tsx), Figma Image 2)**:
+  - Implemented the opaque dropdown menu (`Today`, `This week`, `This month`, `This year`) on the top right `This week ▾` trigger.
+- **Pointed Line Chart & Legend Position ([`FraudLogView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/FraudLogView.tsx), Figma Image 2)**:
+  - Replaced smooth wave curves with authentic sharp, bent/pointed straight line segments connecting data points matching Figma.
+  - Relocated chart legend directly underneath the `Alert Trend` title (rather than pushed to the far right).
+- **Table Hygiene, 6th Row, Vertical Action Dropdown & Decoupled Pagination ([`FraudLogView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/FraudLogView.tsx), Figma Images 2 & 4)**:
+  - Added the 6th row (`Forced Access Detected`) matching Figma Image 4.
+  - Refactored 3-dots action dropdown menu to stack options `View` and `Mark resolved` vertically in a small, clean container with neutral white text styling (removing yellow text and eliminating side-by-side or scrollbar overflow).
+  - Applied `overflow: visible` to table card, preventing any horizontal or vertical scrollbars when opening dropdowns.
+  - Added decoupled **Pagination** (`1 - 100 of 5,000,045 < >`) standing cleanly on the page background directly beneath the table container (Rule 1).
+- **Alert Detail View Strict Figma Alignment ([`AlertDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/AlertDetailView.tsx), Figma Image 6)**:
+  - Compacted spacing so the entire view fits on screen without forced vertical scrolling.
+  - **Container 1**: Aligned `Mybox-12345` (underlined, not clickable), `High Theft Reports`, `Critical` badge, and `Pending`/`Resolved` badge all on ONE SINGLE horizontal row. Positioned trigger description and auto-event/date row directly beneath without internal dividing lines.
+  - **Container 2**: Formatted `Trigger breakdown` without internal row dividers.
+  - **Container 3**: Formatted `Linked participants` without dividers, with underlined non-clickable names and right-aligned yellow mail icon + `Send email` links.
+  - **Right Sidebar**: Formatted `Activity history` feed strictly matching Figma Image 6 without divider lines separating entries.
+
+### Added - 2026-11-19 (Batch 24: Support Report Detail View Figma Alignment & Table Status/Severity Badges Fix)
+- **Support Report Detail View Redesign ([`SupportReportDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/SupportReportDetailView.tsx), Figma Images 2–5)**:
+  - Rebuilt `SupportReportDetailView.tsx` from scratch to strictly match the exact Figma layouts:
+    - **Top Section**: Single container with title `Report title written by user appear here`, reference `R-123456`, small green badge `Resolved`, small red/yellow badge (`High`/`Medium`), description `Report description appear here`, and a single-line meta info row (`Category`, `Date`, underlined `Booking/Txn ID`, and `Linked box` conditionally omitted for `Payment`).
+    - **Middle Section**: Two side-by-side containers:
+      - Left: `Report attachment` featuring `opened-cabinet.svg` from `/image/opened-cabinet.svg`.
+      - Right: `Report participants` with clean transparent layout featuring yellow mail icon (`<Mail size={14} color="#F5C842" />`) and yellow `Send email` text (eliminating bulky yellow button). Dynamically adjusts participant count: 3 for Theft & Parcel mishandling (Reporter, Box Owner, Rider), 2 for Cleanliness (Reporter, Box Owner), 1 for Payment (Reporter).
+    - **Bottom Section**: Single container `Report summary` displaying timestamps for `Reported on` and `Resolved on` with zero extra clutter.
+    - **Right Sidebar**: Clean, completely colourless `Activity history` feed removing all colored left border stripes, styled with exact text hierarchy and spacing matching Figma.
+    - **Header Button**: Top action button displays `Action` equipped with pulsing badge when viewing reports.
+- **Table Status & Severity Badges Standardized ([`ParcelMishandlingReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/ParcelMishandlingReportsTab.tsx), [`TheftReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/TheftReportsTab.tsx), [`PaymentReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/PaymentReportsTab.tsx), [`CleanlinessReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/CleanlinessReportsTab.tsx))**:
+  - `Status` column:
+    - `Pending`: Dark gray text (`#71717A`) inside light gray pill badge (`rgba(113, 113, 122, 0.15)`).
+    - `In progress`: Dark yellow text (`#F5C842`) inside light yellow pill badge (`rgba(245, 200, 66, 0.15)`) with `whiteSpace: 'nowrap'` preventing word wrapping.
+    - `Resolved`: Green text (`#10B981`) inside light green pill badge (`rgba(16, 185, 129, 0.15)`).
+  - `Severity` column: All items enclosed in lighter shade pill badges (`High`: `#EF4444` on `rgba(239, 68, 68, 0.15)`, `Medium`: `#F59E0B` on `rgba(245, 158, 11, 0.15)`, `Low`: `#10B981` on `rgba(16, 185, 129, 0.15)`).
+  - Cleanliness table 3-dots action menu enabled with active `Escalate` and `Resolve` options.
+
+### Added - 2026-11-19 (Batch 23: Support Charts Carousel Draggable Redo, Sub-Stat Cards Alignment, Table Columns & Category-Aware Detail Views)
+- **Top Charts Carousel Interactive Overhaul ([`ReportsChartsSection.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/ReportsChartsSection.tsx), Figma Image 1)**:
+  - Implemented true click-and-drag mouse scrolling matching `TransactionStatsCards.tsx` (`ref={scrollRef}`, `onMouseDown`, `onMouseMove`, `onMouseUp`, `onMouseLeave`, `isDragging`, `startX`, `scrollLeft`).
+  - Applied edge-to-edge layout (Rule 7) via `margin: '0 -24px'`, `padding: '0 24px'`, floating directly on background without container bounds.
+  - Sized cards to `226px` so 5 cards fit standard screens and the 6th card shows only its initial border sliver (~14px) until dragged.
+  - Enforced uniform `210px` card height and `110px` bottom visualization container, aligning all chart baselines in a straight horizontal line.
+  - **Card 1 (Reports Category)**: 4-segment semicircle gauge arc with smooth circular strokes (`r=68`, `strokeWidth=24`): Box `#0EA5E9` (15%), Security `#A855F7` (25%), Delivery `#F5C842` (35%), Financial `#06B6D4` (25%) with inner percentage text.
+  - **Card 2 (Resolution Rate) & Card 4 (Resolution Speed)**: Active yellow arcs strictly follow track curves (`r=68`, identical radius and center) with zero stepping outside.
+  - **Card 3 (Report Status)**: Full solid circular pie chart with slices meeting at center (50, 50), labels `70%`, `42%`, `20%`.
+  - **Card 5 (Reports by Location)**: Exactly 8 location bars (`LAG`, `IBD`, `ABJ`, `PHC`, `KAN`, `ENU`, `BEN`, `KAD`), Y-axis scale (`1000`, `800`, `600`, `400`, `200`, `0`), horizontal dotted gridlines, and tooltip `Owerri 20000` positioned cleanly above the bar inside dotted boundaries.
+- **Support Table Tabs & Sub-Stat Cards Alignment ([`ParcelMishandlingReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/ParcelMishandlingReportsTab.tsx), [`TheftReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/TheftReportsTab.tsx), [`PaymentReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/PaymentReportsTab.tsx))**:
+  - `ParcelMishandlingReportsTab.tsx`: Added 5 sub-stat cards matching Figma Image 2 (`Total Reports: 80,000`, `Pending: 7,935`, `Resolved: 2,050`, `Escalated: 72`, `Avg. Resolution time: 12hrs`), added `Resolution time` column (`35h:15m:12s`), and routed to `/support/reports/[id]?category=Parcel%20mishandling`.
+  - `TheftReportsTab.tsx`: Added 5 sub-stat cards matching Figma Image 3 (`Total Reports: 80,000`, `Pending: 7,935`, `Resolved: 2,050`, `Escalated: 72`, `Avg. Resolution time: 12hrs`), removed redundant Category column, and routed to `/support/reports/[id]?category=Theft`.
+  - `PaymentReportsTab.tsx`: Added distinct sub-stat cards matching Figma Image 4 (`Total Reports: 80,000`, `Failed Deposits: 7,935`, `Failed Withdrawals: 2,050`, `Resolved Reports: 2,372`, `Avg. Resolution time: 12hrs`), removed redundant Category column, and routed to `/support/reports/[id]?category=Payment`.
+  - `CleanlinessReportsTab.tsx` & `AllReportsTab.tsx`: Appended category query param to navigation links.
+  - `ReportsFilterModal.tsx`: Added `useEffect` to synchronize local filter state upon open and filter state updates.
+- **Category-Aware Detail Views ([`SupportReportDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/SupportReportDetailView.tsx), Figma Images 5–8)**:
+  - Dynamically extracts `category` from `useSearchParams().get('category')`.
+  - Rendered category-specific participants: 3 for Theft & Parcel mishandling (Reporter, Box Owner, Rider), 2 for Cleanliness (Reporter, Box Owner), 1 for Payment (Reporter).
+  - Conditionally omitted `Linked box` row for Payment reports.
+  - Equipped all participant `Send email` buttons with `<Box2BoxPulsingBadge size={14} inverted={false} />` (Rule 2).
+  - Wrapped detail content in `<Suspense>` for safe SSR/client streaming navigation.
+
+### Added - 2026-11-17 (Batch 22: True Split-Scroll Architecture Refactor, Support Charts & Solid Pie Redo, Table Hygiene & Dedicated Support Report Details Route)
+- **True Split-Scroll Architecture Refactor ([`AGENTS.md`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/AGENTS.md) Rule 11)**:
+  - Fixed full-screen scrolling regression on all 2-column detail views by redesigning layout architecture in [`DashboardShell.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardShell.tsx):
+    - Configured `<main>` for split-layout views with `padding: 0; overflowY: 'hidden'; height: 100%'`.
+    - Central/middle column rendered with `height: 100%; overflowY: 'auto'; padding: '20px 24px 80px 24px'; className: 'custom-scrollbar'`, relocating the vertical scrollbar directly to the dividing hairline line.
+    - Right sidebar `<aside>` static with `height: 100%; overflowY: 'auto'; borderLeft: 1px solid ${borderColor}; padding: '20px 24px 80px 24px'`, scrolling independently only when activity history exceeds viewport.
+    - Added subtle 5px scrollbars via `.custom-scrollbar` with smooth transparent tracks.
+    - Standardized across all 11 detail pages:
+      - `BookingDetailView.tsx`
+      - `TransactionDetailView.tsx`
+      - `UserProfileDetailView.tsx`
+      - `SubscriptionUserDetailView.tsx`
+      - `RevenueRuleDetailView.tsx`
+      - `PromotionDetailView.tsx`
+      - `SubscriptionPlanDetailView.tsx`
+      - `src/app/(admin)/box-management/[id]/page.tsx`
+      - `src/app/(admin)/box-management/[id]/report/[reportId]/page.tsx`
+      - `src/components/admin-mgt/AdminDetailView.tsx`
+      - `BookingActivityDetailView.tsx` & `src/app/(admin)/users/[id]/activity/[bookingId]/page.tsx`
+- **Sidebar Tab State for Support ([`DashboardSidebar.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardSidebar.tsx))**:
+  - Ensured the yellow active container highlights child subitem `Reports` (`support_reports`), while parent `Support` retains plain text styling.
+- **Support Charts Carousel Overhaul ([`ReportsChartsSection.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/ReportsChartsSection.tsx), Figma Image 3)**:
+  - Adjusted card width to `218px` with `14px` gap so 5 cards fit cleanly across screen and 6th card peeks at the edge.
+  - Card 1: 4 sync colors with `Financial` positioned underneath `Box` in legend, gauge arc with inner percentage text.
+  - Card 2: 80% constrained yellow arc gauge, `15,000,000` metric.
+  - Card 3: Refactored to **FULL SOLID CIRCULAR PIE CHART** (filled slices meeting at center, eliminating hollow donut).
+  - Card 4: 4hrs resolution speed gauge.
+  - Card 5: Bar chart with Y-axis scale (`1000`, `800`, `600`, `400`, `200`, `0`), horizontal dotted gridlines, location labels, and active tooltip box displaying `Owerri` and `20000`.
+  - Card 6: Replicated bar chart peeking at right edge.
+- **Table Hygiene & Tab Rules ([`ReportsView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/ReportsView.tsx), Support Tabs)**:
+  - Removed underline border across the tab toolbar; active tab is indicated solely by vibrant yellow text `#F5C842`.
+  - `Status` column: Updated `Pending` to ash/gray `#71717A` pill badge (not yellow); `In progress` has `whiteSpace: 'nowrap'`.
+  - `Severity` column: Enclosed in badge pill with tinted background.
+  - `Reporter` column: Name underlined and clickable, navigating to `/users/1`.
+  - `Report ID` column: ID underlined and clickable, navigating to dedicated `/support/reports/[id]`.
+  - Action menu `View` routes to `/support/reports/[id]`.
+- **Dedicated Support Report Details View ([`SupportReportDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/SupportReportDetailView.tsx) & `/support/reports/[id]`, Figma Image 5)**:
+  - Created dedicated route at `/support/reports/[id]` (separate from box-management).
+  - Header: `< View report` with `Actions` button (Resolve and Escalate options with pulsing badge).
+  - Middle column:
+    - Section 1: Report Title, Reference (`R-123456`), Resolved & High badges, description, and meta row.
+    - Section 2: Attachment container and Participants container with `Send email` buttons equipped with pulsing badge.
+    - Section 3: Report summary container with dates and resolution statement.
+  - Right sidebar: Static vertical line and independent activity history feed.
+
+
+### Added - 2026-11-16 (Batch 21: Pulsing Badge Everywhere Rule Codification, Static Right Sidebar Independent Scrolling, Failed Deposit Report Flow, Subscriptions Action Navigation, and Comprehensive Support & Reports Module)
+- **Universal Pulsing Badge Rule Expansion ([`AGENTS.md`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/AGENTS.md) Rule 2 & 5)**:
+  - Codified that **EVERY** yellow action button across the dashboard (both active and inactive/incognito `#352F17` states) MUST be equipped with `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+  - Codified that **EVERY** red action button on modal popups (e.g., `Delete`, `Delete card`, `Delete rule`, `Logout`) MUST be equipped with `<Box2BoxPulsingBadge size={14} inverted={true} />`.
+  - Updated all creation and editing forms (`CreateRevenueRuleView`, `EditRevenueRuleView`, `CreatePromotionView`, `EditPromotionView`, `CreateSubscriptionPlanView`, `EditSubscriptionPlanView`) and `FundWalletModal` so the pulsing badge is permanently present even when buttons are disabled/inactive.
+  - Added inverted pulsing badge to `DeleteCardModal`, `DeleteRevenueItemModal`, and `LogoutModal`.
+- **Independent Static Right Sidebar Scrolling Rule ([`AGENTS.md`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/AGENTS.md) Rule 11)**:
+  - Standardized all 2-column and 3-column pages with a right sidebar (`<aside>`):
+    - Parent layout container configured with `alignItems: 'start'` so the sidebar never stretches or locks to the center column's scrolling height.
+    - Right sidebar `<aside>` styled with `position: 'sticky', top: '0px', maxHeight: 'calc(100vh - 120px)', minHeight: 'calc(100vh - 120px)', overflowY: 'auto'`, with the 1px vertical border line running continuously from top to bottom.
+    - Successfully updated across:
+      - [`UserProfileDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/users/UserProfileDetailView.tsx)
+      - [`BookingDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/BookingDetailView.tsx)
+      - [`TransactionDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/TransactionDetailView.tsx)
+      - [`SubscriptionUserDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/SubscriptionUserDetailView.tsx)
+      - [`RevenueRuleDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/RevenueRuleDetailView.tsx)
+      - [`PromotionDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/PromotionDetailView.tsx)
+      - [`SubscriptionPlanDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/SubscriptionPlanDetailView.tsx)
+      - [`box-management/[id]/page.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/app/(admin)/box-management/[id]/page.tsx)
+      - [`box-management/[id]/report/[reportId]/page.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/app/(admin)/box-management/[id]/report/[reportId]/page.tsx)
+      - [`BookingActivityDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/users/BookingActivityDetailView.tsx)
+- **Fund Wallet / Refund Button Incognito State & Failed Deposit Report ([`TransactionDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/TransactionDetailView.tsx), Figma Image 2 & 5)**:
+  - Header button conditionally renders inactive/incognito mode (`#352F17` background, `#736B42` text, with pulsing badge) when transaction status is `Successful`.
+  - Inactive/incognito button activates to vibrant yellow gradient with black text and pulsing badge when transaction status is `Failed` (or pending).
+  - Clicking active `Fund wallet` opens `FundWalletModal`. Submitting updates state to `Successful` and deactivates the button to incognito mode.
+  - Added Section 3 `Report` card matching Figma Image 2 for failed deposits (`R-123456`, `Pending` amber badge, Title, Description, Date `Aug 15, 2024 | 12:50 PM`, and receipt image thumbnail `/image/Container report.svg`).
+  - Added `Failed transaction report` activity history item for failed deposits.
+- **Subscriptions Tab Action Column & Customer Routing ([`SubscriptionsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/tabs/SubscriptionsTab.tsx))**:
+  - Wired Action column `View` button to route directly to `/transactions/[id]?type=subscription`.
+  - Customer name and avatar clicks navigate directly to `/users/1`.
+- **Revenue Rules Detail Page Actions ([`RevenueRuleDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/RevenueRuleDetailView.tsx))**:
+  - Wired header actions with `Edit` (routes to `/transactions/revenue-configuration/rules/[ruleId]/edit`) and `Delete` (opens `DeleteRevenueItemModal` equipped with inverted red pulsing badge).
+- **Comprehensive Support & Reports Module Architecture ([`ReportsView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/ReportsView.tsx), Figma Images 3, 4, 5)**:
+  - **Sidebar Integration ([`DashboardSidebar.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardSidebar.tsx))**: Subitems under `Support` updated to `Reports` (`/support` or `/support/reports`) and `Email` (`/support/email`), automatically opening on support routes.
+  - **Header Title ([`DashboardShell.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardShell.tsx))**: Returns `Support` for all `/support` routes.
+  - **Top Headline & Time Filter**: `Reports and Support` headline with `This week ▾` time dropdown popover.
+  - **Top Charts Carousel ([`ReportsChartsSection.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/ReportsChartsSection.tsx), Image 3)**:
+    - 5 Edge-to-edge scrollable chart cards floating on natural background: `Reports Category` (gauge arc + legend), `Resolution Rate` (yellow gauge arc with 80%), `Report Status` (pie chart with 70%, 42%, 20%), `Resolution Speed` (gauge arc with 4hrs), `Reports by Location` (bar chart with locations and arrows).
+  - **Decoupled Global Stat Cards Row**: 6 decoupled stat metrics (`Total Reports`, `High Severity Reports`, `Resolution Rate`, `Avg. Resolution time`, `Pending Reports`, `Resolved reports`).
+  - **Decoupled Tabs Navigation**: `All (5,000,045)`, `Cleanliness (1,980)`, `Parcel mishandling (400)`, `Theft (3,890)`, `Payment (4,900)`.
+  - **Tab-Specific Sub-Stat Cards Row ([`CleanlinessReportsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/tabs/CleanlinessReportsTab.tsx), Image 4)**: 5 sub-stat cards (`Total Reports`, `Pending Reports`, `Resolved Reports`, `Escalated Reports`, `Avg. Resolution time`).
+  - **Context-Aware 3-Dots Action Menu**: In `CleanlinessReportsTab`, `Escalate` and `Resolve` are rendered in dim white/gray `#71717A` (`cursor: not-allowed`), while in other tabs they open their respective action modals.
+  - **Unified 3-Tab Filter Modal ([`ReportsFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/support/modals/ReportsFilterModal.tsx))**: `Severity`, `Status`, `Duration` with fixed 440px height, right-aligned controls, Discard, and Save with pulsing badge.
+  - **Interactive Modals Suite (Image 5)**:
+    - `EscalateReportModal`: Escalation confirmation with yellow button and pulsing badge.
+    - `ResolveReportModal`: Textarea with 150 char counter, inactive `#352F17` button with pulsing badge that activates to yellow when text is entered.
+    - `ReportResolvedToast`: Toast modal confirming report resolution with green checkmark badge.
+  - **Next.js Route Structure**: Created `src/app/(admin)/support/page.tsx`, `src/app/(admin)/support/reports/page.tsx`, and `src/app/(admin)/support/email/page.tsx`.
+
+### Added - 2026-11-11 (Batch 20: Fund Wallet Button Gradient Fix, Filter Modal Hairline Divider Elimination, Subscriptions User Detail Hub, 3-Tab Payment Filter Modal, and Card Management Flow)
+- **Header "Fund Wallet" Button Yellow Color & Gradient Fix ([`DashboardShell.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardShell.tsx))**:
+  - Replaced the previous button background with the official gradient `background: linear-gradient(91.38deg, #F7DF1E 27.12%, #C6B218 68.33%)` and black text `#000000`, preserving `<Box2BoxPulsingBadge size={14} inverted={false} />`.
+  - Added header integration for subscription payment transaction details rendering the `Refund` button.
+- **Filter Modal Hairline Divider Elimination (App-wide)**:
+  - Removed the redundant hairline divider (`<div style={{ height: '1px', backgroundColor: borderColor }} />`) immediately below modal header titles across 10 filter modals:
+    - [`BookingsFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/modals/BookingsFilterModal.tsx)
+    - [`DepositsFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/modals/DepositsFilterModal.tsx)
+    - [`EarningsFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/modals/EarningsFilterModal.tsx)
+    - [`HardwareSalesFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/modals/HardwareSalesFilterModal.tsx)
+    - [`SubscriptionsFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/modals/SubscriptionsFilterModal.tsx)
+    - [`WithdrawalsFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/modals/WithdrawalsFilterModal.tsx)
+    - [`RevenueRuleDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/RevenueRuleDetailView.tsx)
+    - [`SubscriptionDetailsFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/SubscriptionDetailsFilterModal.tsx)
+    - [`PromotionFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/PromotionFilterModal.tsx)
+    - [`BoxBookingsFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/box-management/BoxBookingsFilterModal.tsx)
+  - Modals now cleanly present only the underline tab border separating tabs from options without redundant stacked lines.
+- **Subscriptions Tab Clickable ID & UserAvatar ([`SubscriptionsTab.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/tabs/SubscriptionsTab.tsx))**:
+  - Made `Subscription ID` (`#196723`) clickable with underline (`textDecoration: 'underline'`) navigating directly to `/transactions/subscriptions/[id]`.
+  - Replaced raw avatar markup with `<UserAvatar />` supporting `/image/order.svg` and initial fallback.
+- **Subscription User Detail View & Multi-Tab Hub ([`SubscriptionUserDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/SubscriptionUserDetailView.tsx), [`page.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/app/(admin)/transactions/subscriptions/[id]/page.tsx), Figma Images 1 & 3)**:
+  - **Header Actions**: Integrated with `DashboardShell.tsx` and `DashboardHeader.tsx` featuring `Actions` button with dropdown containing `Auto renewal` (interactive toggle switch) and `Retry payment` (opens retry modal).
+  - **Top Subscriber Details Section**: Displays subscriber avatar with online status badge, name (`Aku Cynthia`), ID (`#198725`), active status pill, and 2-row billing metadata grid including `Renews in 21 days` in yellow.
+  - **Tab 1: Payment History (Image 1)**: Decoupled search and `Filter` button, 4 stat cards (`Total Paid`, `Number of Renewals`, `Failed Payments`, `Successful payments`), data table with underlined clickable `Txn ID` routing to `/transactions/[id]?type=subscription`, and decoupled standalone pagination.
+  - **Tab 2: Payment Methods (Image 3)**: Decoupled search bar (no stat cards, no filter button), data table (`Card`, `Date added`, `Last used`, `Action`), and decoupled standalone pagination.
+  - **Continuous Vertical Dividing Line**: Right sidebar border extends continuously from top to bottom (`minHeight: 'calc(100vh - 140px)'`, `alignSelf: 'stretch'`) displaying the full subscription activity history.
+- **Subscription Payment Filter Modal ([`SubscriptionPaymentFilterModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/subscriptions/SubscriptionPaymentFilterModal.tsx), Figma Image 2)**:
+  - Single 3-tabbed filter modal (`Plan`, `Status`, `Duration`) with fixed 440px height, right-aligned checkbox/radio indicators, `Discard` button, and yellow `Save` button with pulsing badge.
+- **Interactive Modals Suite ([`RetryPaymentModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/subscriptions/RetryPaymentModal.tsx), [`DeleteCardModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/subscriptions/DeleteCardModal.tsx), [`CardDeletedModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/subscriptions/CardDeletedModal.tsx), Figma Image 4)**:
+  - `RetryPaymentModal`: Prompts debit retry confirmation with `Cancel` and vibrant yellow `Retry payment` button with pulsing badge.
+  - `DeleteCardModal`: Card removal confirmation modal with central circular red `(X)` icon and `Delete card` action.
+  - `CardDeletedModal`: Centered screen modal confirmation with auto-dismiss confirming card deletion.
+- **Subscription Transaction Details Type ([`TransactionDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/TransactionDetailView.tsx), Figma Image 5)**:
+  - Added support for `type=subscription` showing `Basic plan sub` payment breakdown, card metadata (`Mastercard | 2098****898`), and subscription renewal activity history.
+
 ### Added - 2026-11-06 (Batch 19: Tracking Timeline Directional Pointed Arrows, Report Side Color Demarcation, 3-Step Fund Wallet Modal Flow, Table User Avatars, and Unified Transaction Details Views)
 - **Tracking Timeline Directional Pointed Dotted Arrows ([`BookingDetailView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/BookingDetailView.tsx), Figma Image 1)**:
   - Added downward directional pointed dotted arrow SVGs connecting each stage of the 4-step tracking timeline (`Pick-up confirmed` ➔ `In transit` ➔ `Nearing drop-off` ➔ `Delivered`) with consistent stroke dash and pointed arrow heads matching Image 1.

@@ -164,21 +164,25 @@ export const PointUsageView: React.FC = () => {
     <div
       style={{
         display: 'flex',
-        gap: '28px',
         width: '100%',
-        alignItems: 'flex-start',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '60px',
       }}
     >
       {/* ========================================================================= */}
       {/* MAIN LEFT COLUMN: Header, Redemption Config, Usage Analytics, & Table    */}
       {/* ========================================================================= */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '28px',
@@ -676,18 +680,18 @@ export const PointUsageView: React.FC = () => {
             </div>
           </div>
 
-          {/* Table Container Card (Zero Extra Contrast Rule) */}
+          {/* Table Container Card (Rule 1: Only contains rows & batch bars) */}
           <div
             style={{
               borderRadius: '16px',
               border: `1px solid ${borderColor}`,
               backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
-              overflow: 'hidden',
+              overflow: 'visible',
             }}
           >
             {activeTableTab === 'breakdown' ? (
               /* TAB 1: Usage Breakdown Table */
-              <div style={{ width: '100%', overflowX: 'auto' }}>
+              <div style={{ width: '100%', overflow: 'visible' }}>
                 <table
                   style={{
                     width: '100%',
@@ -713,45 +717,48 @@ export const PointUsageView: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredBreakdown.map((row) => (
-                      <tr
-                        key={row.id}
-                        style={{
-                          borderBottom: `1px solid ${borderColor}`,
-                          transition: 'background-color 0.15s ease',
-                        }}
-                        onMouseOver={(e) =>
-                          (e.currentTarget.style.backgroundColor = isLightMode
-                            ? '#F9FAFB'
-                            : 'rgba(255, 255, 255, 0.02)')
-                        }
-                        onMouseOut={(e) =>
-                          (e.currentTarget.style.backgroundColor = 'transparent')
-                        }
-                      >
-                        <td style={{ padding: '18px 24px', fontWeight: 600, color: textColor }}>
-                          {row.feeType}
-                        </td>
-                        <td style={{ padding: '18px 24px', color: textColor }}>
-                          {row.totalPointsUsed}
-                        </td>
-                        <td style={{ padding: '18px 24px', color: textColor }}>
-                          {row.nairaValue}
-                        </td>
-                        <td style={{ padding: '18px 24px', color: textColor }}>
-                          {row.percentOfTotal}
-                        </td>
-                        <td style={{ padding: '18px 24px', color: textColor }}>
-                          {row.app}
-                        </td>
-                      </tr>
-                    ))}
+                    {filteredBreakdown.map((row, index) => {
+                      const isLast = index === filteredBreakdown.length - 1;
+                      return (
+                        <tr
+                          key={row.id}
+                          style={{
+                            borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
+                            transition: 'background-color 0.15s ease',
+                          }}
+                          onMouseOver={(e) =>
+                            (e.currentTarget.style.backgroundColor = isLightMode
+                              ? '#F9FAFB'
+                              : 'rgba(255, 255, 255, 0.02)')
+                          }
+                          onMouseOut={(e) =>
+                            (e.currentTarget.style.backgroundColor = 'transparent')
+                          }
+                        >
+                          <td style={{ padding: '18px 24px', fontWeight: 600, color: textColor }}>
+                            {row.feeType}
+                          </td>
+                          <td style={{ padding: '18px 24px', color: textColor }}>
+                            {row.totalPointsUsed}
+                          </td>
+                          <td style={{ padding: '18px 24px', color: textColor }}>
+                            {row.nairaValue}
+                          </td>
+                          <td style={{ padding: '18px 24px', color: textColor }}>
+                            {row.percentOfTotal}
+                          </td>
+                          <td style={{ padding: '18px 24px', color: textColor }}>
+                            {row.app}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             ) : (
               /* TAB 2: History Table */
-              <div style={{ width: '100%', overflowX: 'auto' }}>
+              <div style={{ width: '100%', overflow: 'visible' }}>
                 <table
                   style={{
                     width: '100%',
@@ -779,96 +786,99 @@ export const PointUsageView: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredHistory.map((row) => (
-                      <tr
-                        key={row.id}
-                        style={{
-                          borderBottom: `1px solid ${borderColor}`,
-                          transition: 'background-color 0.15s ease',
-                        }}
-                        onMouseOver={(e) =>
-                          (e.currentTarget.style.backgroundColor = isLightMode
-                            ? '#F9FAFB'
-                            : 'rgba(255, 255, 255, 0.02)')
-                        }
-                        onMouseOut={(e) =>
-                          (e.currentTarget.style.backgroundColor = 'transparent')
-                        }
-                      >
-                        <td style={{ padding: '16px 24px', color: textColor }}>
-                          {row.txnId}
-                        </td>
-                        <td style={{ padding: '16px 24px' }}>
-                          <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <span style={{ fontWeight: 600, color: textColor }}>{row.userName}</span>
-                            <span style={{ fontSize: '11px', color: subtextColor }}>{row.userEmail}</span>
-                          </div>
-                        </td>
-                        <td style={{ padding: '16px 24px', color: textColor }}>
-                          {row.feeType}
-                        </td>
-                        <td style={{ padding: '16px 24px', color: textColor }}>
-                          {row.pointsUsed}
-                        </td>
-                        <td style={{ padding: '16px 24px', color: textColor }}>
-                          {row.nairaValue}
-                        </td>
-                        <td style={{ padding: '16px 24px', color: subtextColor }}>
-                          {row.date}
-                        </td>
-                        <td style={{ padding: '16px 24px', color: textColor }}>
-                          {row.app}
-                        </td>
-                      </tr>
-                    ))}
+                    {filteredHistory.map((row, index) => {
+                      const isLast = index === filteredHistory.length - 1;
+                      return (
+                        <tr
+                          key={row.id}
+                          style={{
+                            borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
+                            transition: 'background-color 0.15s ease',
+                          }}
+                          onMouseOver={(e) =>
+                            (e.currentTarget.style.backgroundColor = isLightMode
+                              ? '#F9FAFB'
+                              : 'rgba(255, 255, 255, 0.02)')
+                          }
+                          onMouseOut={(e) =>
+                            (e.currentTarget.style.backgroundColor = 'transparent')
+                          }
+                        >
+                          <td style={{ padding: '16px 24px', color: textColor }}>
+                            {row.txnId}
+                          </td>
+                          <td style={{ padding: '16px 24px' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column' }}>
+                              <span style={{ fontWeight: 600, color: textColor }}>{row.userName}</span>
+                              <span style={{ fontSize: '11px', color: subtextColor }}>{row.userEmail}</span>
+                            </div>
+                          </td>
+                          <td style={{ padding: '16px 24px', color: textColor }}>
+                            {row.feeType}
+                          </td>
+                          <td style={{ padding: '16px 24px', color: textColor }}>
+                            {row.pointsUsed}
+                          </td>
+                          <td style={{ padding: '16px 24px', color: textColor }}>
+                            {row.nairaValue}
+                          </td>
+                          <td style={{ padding: '16px 24px', color: subtextColor }}>
+                            {row.date}
+                          </td>
+                          <td style={{ padding: '16px 24px', color: textColor }}>
+                            {row.app}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             )}
+          </div>
 
-            {/* Table Footer: Pagination */}
-            <div
-              style={{
-                padding: '16px 24px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-start',
-                gap: '16px',
-                fontSize: '12px',
-                color: subtextColor,
-              }}
-            >
-              <span>1 - 100 of 5,000,045</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button
-                  type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: subtextColor,
-                    cursor: 'pointer',
-                    padding: '2px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: subtextColor,
-                    cursor: 'pointer',
-                    padding: '2px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
+          {/* Decoupled Pagination (Rule 1: Directly under table on page background) */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-start',
+              gap: '12px',
+              fontSize: '12px',
+              color: subtextColor,
+              marginTop: '4px',
+            }}
+          >
+            <span>1 - 100 of 5,000,045</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: subtextColor,
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: textColor,
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronRight size={16} />
+              </button>
             </div>
           </div>
         </div>
@@ -877,17 +887,20 @@ export const PointUsageView: React.FC = () => {
       {/* ========================================================================= */}
       {/* RIGHT SIDEBAR PANEL: Activity History with Full-Height Dividing Border     */}
       {/* ========================================================================= */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
-          width: '260px',
+          width: '280px',
           flexShrink: 0,
-          paddingLeft: '24px',
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          alignSelf: 'stretch',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '18px',
-          paddingTop: '6px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <h3
@@ -956,7 +969,7 @@ export const PointUsageView: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
+      </aside>
 
       {/* Select Fee Modal (Type 1 Modal for Redemption Configuration) */}
       <SelectFeeModal

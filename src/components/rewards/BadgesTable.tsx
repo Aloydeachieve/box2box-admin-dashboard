@@ -34,45 +34,45 @@ export const BadgesTable: React.FC<BadgesTableProps> = ({
   };
 
   return (
-    <div
-      style={{
-        backgroundColor: cardBg,
-        borderRadius: '16px',
-        border: `1px solid ${borderColor}`,
-        padding: '20px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '16px',
-        boxShadow: isLightMode ? '0 4px 12px rgba(0, 0, 0, 0.04)' : 'none',
-      }}
-      onClick={() => setActiveDropdownId(null)}
-    >
-      <div style={{ width: '100%', overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
-          <thead>
-            <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Rule ID</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Title</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Action</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>App</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Frequency/ Value</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>No. of Points</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Users Unlocked</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Status</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600, textAlign: 'right' }}>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {badges.map((badge) => {
-              const isMenuOpen = activeDropdownId === badge.id;
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }} onClick={() => setActiveDropdownId(null)}>
+      {/* Table Card Container (Rule 1: rows only, lines touch edges) */}
+      <div
+        style={{
+          backgroundColor: cardBg,
+          borderRadius: '16px',
+          border: `1px solid ${borderColor}`,
+          overflow: 'visible',
+          boxShadow: isLightMode ? '0 4px 12px rgba(0, 0, 0, 0.04)' : 'none',
+        }}
+      >
+        <div style={{ width: '100%', overflow: 'visible' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
+                <th style={{ padding: '12px 14px 12px 20px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Rule ID</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Title</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Action</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>App</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Frequency/ Value</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>No. of Points</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Users Unlocked</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Status</th>
+                <th style={{ padding: '12px 20px 12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600, textAlign: 'right' }}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {badges.map((badge, index) => {
+                const isMenuOpen = activeDropdownId === badge.id;
+                const isNearBottom = index >= badges.length - 2;
+                const isLast = index === badges.length - 1;
 
-              return (
-                <tr
-                  key={badge.id}
-                  style={{
-                    borderBottom: `1px solid ${borderColor}`,
-                    transition: 'background-color 0.15s ease',
-                  }}
+                return (
+                  <tr
+                    key={badge.id}
+                    style={{
+                      borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
+                      transition: 'background-color 0.15s ease',
+                    }}
                   onMouseOver={(e) =>
                     (e.currentTarget.style.backgroundColor = isLightMode ? '#F9FAFB' : 'rgba(255, 255, 255, 0.03)')
                   }
@@ -81,7 +81,7 @@ export const BadgesTable: React.FC<BadgesTableProps> = ({
                   }
                 >
                   {/* 1. Rule ID */}
-                  <td style={{ padding: '14px 14px', fontSize: '12.5px', color: textColor, fontWeight: 500 }}>
+                  <td style={{ padding: '14px 14px 14px 20px', fontSize: '12.5px', color: textColor, fontWeight: 500 }}>
                     {badge.ruleId || badge.badgeId || 'BR-459201'}
                   </td>
 
@@ -162,8 +162,8 @@ export const BadgesTable: React.FC<BadgesTableProps> = ({
                     </div>
                   </td>
 
-                  {/* Action Dropdown */}
-                  <td style={{ padding: '14px 14px', textAlign: 'right', position: 'relative' }}>
+                  {/* Action Dropdown (Rule 9) */}
+                  <td style={{ padding: '14px 20px 14px 14px', textAlign: 'right', position: 'relative' }}>
                     <button
                       type="button"
                       onClick={(e) => toggleDropdown(badge.id, e)}
@@ -186,13 +186,14 @@ export const BadgesTable: React.FC<BadgesTableProps> = ({
                       <div
                         style={{
                           position: 'absolute',
-                          right: '14px',
-                          top: '38px',
+                          right: '20px',
+                          top: isNearBottom ? 'auto' : '38px',
+                          bottom: isNearBottom ? '32px' : 'auto',
                           backgroundColor: dropdownBg,
                           border: `1px solid ${borderColor}`,
                           borderRadius: '8px',
                           boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
-                          zIndex: 40,
+                          zIndex: 50,
                           minWidth: '120px',
                           overflow: 'hidden',
                           display: 'flex',
@@ -259,20 +260,21 @@ export const BadgesTable: React.FC<BadgesTableProps> = ({
           </tbody>
         </table>
       </div>
+      </div>
 
-      {/* Pagination */}
+      {/* Decoupled Pagination directly under table on page background (Rule 1) */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          paddingTop: '8px',
+          marginTop: '14px',
           fontSize: '12px',
           color: subtextColor,
         }}
       >
         <span>1 - 34 of 34</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <button
             type="button"
             disabled

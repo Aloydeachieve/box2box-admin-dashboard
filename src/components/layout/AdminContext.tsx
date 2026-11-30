@@ -8,6 +8,7 @@ export interface HeaderActionItem {
   color?: string;
   hasToggle?: boolean;
   isToggled?: boolean;
+  toggleColor?: string;
   disabled?: boolean;
 }
 
@@ -20,6 +21,14 @@ interface AdminContextType {
   setCustomBack: (fn: (() => void) | null) => void;
   onFundWalletClick: (() => void) | null;
   setOnFundWalletClick: (fn: (() => void) | null) => void;
+  isFundWalletActive: boolean;
+  setIsFundWalletActive: (val: boolean) => void;
+  fundWalletLabel: string;
+  setFundWalletLabel: (val: string) => void;
+  onResolveAlertClick: (() => void) | null;
+  setOnResolveAlertClick: (fn: (() => void) | null) => void;
+  isAlertResolved: boolean;
+  setIsAlertResolved: (val: boolean) => void;
 }
 
 const AdminContext = createContext<AdminContextType>({
@@ -31,6 +40,14 @@ const AdminContext = createContext<AdminContextType>({
   setCustomBack: () => {},
   onFundWalletClick: null,
   setOnFundWalletClick: () => {},
+  isFundWalletActive: false,
+  setIsFundWalletActive: () => {},
+  fundWalletLabel: 'Fund wallet',
+  setFundWalletLabel: () => {},
+  onResolveAlertClick: null,
+  setOnResolveAlertClick: () => {},
+  isAlertResolved: false,
+  setIsAlertResolved: () => {},
 });
 
 export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -38,6 +55,10 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [isLightMode, setIsLightMode] = useState<boolean>(false);
   const [customBack, setCustomBack] = useState<(() => void) | null>(null);
   const [onFundWalletClick, setOnFundWalletClick] = useState<(() => void) | null>(null);
+  const [isFundWalletActive, setIsFundWalletActive] = useState<boolean>(false);
+  const [fundWalletLabel, setFundWalletLabel] = useState<string>('Fund wallet');
+  const [onResolveAlertClick, setOnResolveAlertClick] = useState<(() => void) | null>(null);
+  const [isAlertResolved, setIsAlertResolved] = useState<boolean>(false);
 
   return (
     <AdminContext.Provider
@@ -50,6 +71,14 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setCustomBack,
         onFundWalletClick,
         setOnFundWalletClick,
+        isFundWalletActive,
+        setIsFundWalletActive,
+        fundWalletLabel,
+        setFundWalletLabel,
+        onResolveAlertClick,
+        setOnResolveAlertClick,
+        isAlertResolved,
+        setIsAlertResolved,
       }}
     >
       {children}

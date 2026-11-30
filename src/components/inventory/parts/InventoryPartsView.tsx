@@ -594,29 +594,18 @@ export const InventoryPartsView: React.FC = () => {
         </div>
       </div>
 
-      {/* MAIN TABLE CONTAINER CARD (Separate from the tabs & controls row) */}
+      {/* TABLE CONTAINER CARD (Rule 1: Enclosing only the table rows, decoupled from pagination and controls) */}
       <div
         style={{
           backgroundColor: cardBg,
           borderRadius: '16px',
           border: `1px solid ${borderColor}`,
-          padding: '20px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
+          overflow: 'visible',
         }}
       >
-        {/* Inner container holding the main table */}
-        <div
-          style={{
-            borderRadius: '12px',
-            border: `1px solid ${borderColor}`,
-            overflow: 'visible',
-          }}
-        >
-          {/* TAB 1: PARTS TABLE (Matching Image 1) */}
-          {activeTab === 'parts' && (
-          <div style={{ overflowX: 'auto' }}>
+        {/* TAB 1: PARTS TABLE (Matching Image 1) */}
+        {activeTab === 'parts' && (
+          <div style={{ overflowX: 'auto', overflowY: 'visible' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
@@ -647,11 +636,14 @@ export const InventoryPartsView: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredParts.map((row) => (
+                {filteredParts.map((row, index) => {
+                  const isNearBottom = index >= filteredParts.length - 2;
+
+                  return (
                   <tr
                     key={row.id}
                     style={{
-                      borderBottom: `1px solid ${borderColor}`,
+                      borderBottom: index === filteredParts.length - 1 ? 'none' : `1px solid ${borderColor}`,
                       transition: 'background-color 0.15s ease',
                     }}
                     onMouseOver={(e) => {
@@ -756,7 +748,8 @@ export const InventoryPartsView: React.FC = () => {
                           style={{
                             position: 'absolute',
                             right: '16px',
-                            top: '100%',
+                            top: isNearBottom ? 'auto' : '100%',
+                            bottom: isNearBottom ? '32px' : 'auto',
                             backgroundColor: modalBg,
                             border: `1px solid ${borderColor}`,
                             borderRadius: '10px',
@@ -882,7 +875,8 @@ export const InventoryPartsView: React.FC = () => {
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -890,7 +884,7 @@ export const InventoryPartsView: React.FC = () => {
 
         {/* TAB 2: STOCK TABLE (Matching Image 2) */}
         {activeTab === 'stock' && (
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto', overflowY: 'visible' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
@@ -924,11 +918,14 @@ export const InventoryPartsView: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredStock.map((row) => (
+                {filteredStock.map((row, index) => {
+                  const isNearBottom = index >= filteredStock.length - 2;
+
+                  return (
                   <tr
                     key={row.id}
                     style={{
-                      borderBottom: `1px solid ${borderColor}`,
+                      borderBottom: index === filteredStock.length - 1 ? 'none' : `1px solid ${borderColor}`,
                       transition: 'background-color 0.15s ease',
                     }}
                     onMouseOver={(e) => {
@@ -1045,7 +1042,8 @@ export const InventoryPartsView: React.FC = () => {
                           style={{
                             position: 'absolute',
                             right: '16px',
-                            top: '100%',
+                            top: isNearBottom ? 'auto' : '100%',
+                            bottom: isNearBottom ? '32px' : 'auto',
                             backgroundColor: modalBg,
                             border: `1px solid ${borderColor}`,
                             borderRadius: '10px',
@@ -1124,7 +1122,8 @@ export const InventoryPartsView: React.FC = () => {
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -1132,7 +1131,7 @@ export const InventoryPartsView: React.FC = () => {
 
         {/* TAB 3: CATEGORY TABLE (Matching Image 3) */}
         {activeTab === 'category' && (
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto', overflowY: 'visible' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
@@ -1157,11 +1156,14 @@ export const InventoryPartsView: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredCategories.map((row) => (
+                {filteredCategories.map((row, index) => {
+                  const isNearBottom = index >= filteredCategories.length - 2;
+
+                  return (
                   <tr
                     key={row.id}
                     style={{
-                      borderBottom: `1px solid ${borderColor}`,
+                      borderBottom: index === filteredCategories.length - 1 ? 'none' : `1px solid ${borderColor}`,
                       transition: 'background-color 0.15s ease',
                     }}
                     onMouseOver={(e) => {
@@ -1234,7 +1236,8 @@ export const InventoryPartsView: React.FC = () => {
                           style={{
                             position: 'absolute',
                             right: '16px',
-                            top: '100%',
+                            top: isNearBottom ? 'auto' : '100%',
+                            bottom: isNearBottom ? '32px' : 'auto',
                             backgroundColor: modalBg,
                             border: `1px solid ${borderColor}`,
                             borderRadius: '10px',
@@ -1307,7 +1310,8 @@ export const InventoryPartsView: React.FC = () => {
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -1315,7 +1319,7 @@ export const InventoryPartsView: React.FC = () => {
 
         {/* TAB 4: SUPPLIER TABLE (Matching Image 4) */}
         {activeTab === 'supplier' && (
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto', overflowY: 'visible' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
@@ -1340,11 +1344,14 @@ export const InventoryPartsView: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredSuppliers.map((row) => (
+                {filteredSuppliers.map((row, index) => {
+                  const isNearBottom = index >= filteredSuppliers.length - 2;
+
+                  return (
                   <tr
                     key={row.id}
                     style={{
-                      borderBottom: `1px solid ${borderColor}`,
+                      borderBottom: index === filteredSuppliers.length - 1 ? 'none' : `1px solid ${borderColor}`,
                       transition: 'background-color 0.15s ease',
                     }}
                     onMouseOver={(e) => {
@@ -1424,7 +1431,8 @@ export const InventoryPartsView: React.FC = () => {
                           style={{
                             position: 'absolute',
                             right: '16px',
-                            top: '100%',
+                            top: isNearBottom ? 'auto' : '100%',
+                            bottom: isNearBottom ? '32px' : 'auto',
                             backgroundColor: modalBg,
                             border: `1px solid ${borderColor}`,
                             borderRadius: '10px',
@@ -1498,60 +1506,59 @@ export const InventoryPartsView: React.FC = () => {
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
-        </div>
+      </div>
 
-        {/* PAGINATION ROW matching Images 1-4 */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingTop: '14px',
-            borderTop: `1px solid ${borderColor}`,
-            fontSize: '12px',
-            color: subtextColor,
-          }}
-        >
-          <div>1 - 100 of 5,000,045</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button
-              type="button"
-              aria-label="Previous page"
-              style={{
-                background: 'none',
-                border: `1px solid ${borderColor}`,
-                borderRadius: '6px',
-                color: subtextColor,
-                cursor: 'pointer',
-                padding: '4px 6px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <button
-              type="button"
-              aria-label="Next page"
-              style={{
-                background: 'none',
-                border: `1px solid ${borderColor}`,
-                borderRadius: '6px',
-                color: subtextColor,
-                cursor: 'pointer',
-                padding: '4px 6px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <ChevronRight size={14} />
-            </button>
-          </div>
+      {/* Decoupled Pagination Row (Rule 1: Sitting cleanly on page background with adjacent chevrons) */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          marginTop: '14px',
+          fontSize: '12px',
+          color: subtextColor,
+        }}
+      >
+        <div>1 - 100 of 5,000,045</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <button
+            type="button"
+            aria-label="Previous page"
+            style={{
+              background: 'none',
+              border: `1px solid ${borderColor}`,
+              borderRadius: '6px',
+              color: subtextColor,
+              cursor: 'pointer',
+              padding: '4px 6px',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <ChevronLeft size={14} />
+          </button>
+          <button
+            type="button"
+            aria-label="Next page"
+            style={{
+              background: 'none',
+              border: `1px solid ${borderColor}`,
+              borderRadius: '6px',
+              color: subtextColor,
+              cursor: 'pointer',
+              padding: '4px 6px',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <ChevronRight size={14} />
+          </button>
         </div>
       </div>
 

@@ -213,16 +213,13 @@ export const OrderItemsSection: React.FC<OrderItemsSectionProps> = ({
         </div>
       </div>
 
-      {/* 2. DEDICATED TABLE CARD CONTAINER */}
+      {/* 2. DEDICATED TABLE CARD CONTAINER (Rule 1: rows & batch bars only, lines touch edges) */}
       <div
         style={{
           backgroundColor: cardBg,
           borderRadius: '16px',
           border: `1px solid ${borderColor}`,
-          padding: '20px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
+          overflow: 'visible',
           boxShadow: isLightMode ? '0 4px 12px rgba(0, 0, 0, 0.04)' : 'none',
         }}
       >
@@ -232,7 +229,8 @@ export const OrderItemsSection: React.FC<OrderItemsSectionProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingBottom: '4px',
+            padding: '16px 20px',
+            borderBottom: `1px solid ${borderColor}`,
           }}
         >
           {/* Select all */}
@@ -300,28 +298,29 @@ export const OrderItemsSection: React.FC<OrderItemsSectionProps> = ({
         </div>
 
         {/* Table Content */}
-        <div style={{ width: '100%', overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '700px' }}>
+        <div style={{ width: '100%', overflow: 'visible' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
-                <th style={{ width: '36px', padding: '12px 14px' }} />
+                <th style={{ width: '40px', padding: '12px 14px 12px 20px' }} />
                 <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Item</th>
                 <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Inventory ID</th>
                 <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>No. of Cabinet</th>
                 <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Delivery Status</th>
-                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600, textAlign: 'right' }}>Action</th>
+                <th style={{ padding: '12px 20px 12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600, textAlign: 'right' }}>Action</th>
               </tr>
             </thead>
             <tbody>
-            {filteredItems.map((item) => {
+            {filteredItems.map((item, index) => {
               const isSelected = selectedIds.includes(item.id);
               const isMenuOpen = activeDropdownId === item.id;
+              const isNearBottom = index >= filteredItems.length - 2;
 
               return (
                 <tr
                   key={item.id}
                   style={{
-                    borderBottom: `1px solid ${borderColor}`,
+                    borderBottom: index === filteredItems.length - 1 ? 'none' : `1px solid ${borderColor}`,
                     transition: 'background-color 0.15s ease',
                   }}
                   onMouseOver={(e) =>
@@ -332,7 +331,7 @@ export const OrderItemsSection: React.FC<OrderItemsSectionProps> = ({
                   }
                 >
                   {/* Row Checkbox */}
-                  <td style={{ padding: '14px 14px' }}>
+                  <td style={{ padding: '14px 14px 14px 20px' }}>
                     <div
                       onClick={() => handleToggleRow(item.id)}
                       style={{
@@ -417,8 +416,8 @@ export const OrderItemsSection: React.FC<OrderItemsSectionProps> = ({
                     </span>
                   </td>
 
-                  {/* Action: Three Dots Dropdown */}
-                  <td style={{ padding: '14px 14px', textAlign: 'right', position: 'relative' }}>
+                  {/* Action: Three Dots Dropdown (Rule 9) */}
+                  <td style={{ padding: '14px 20px 14px 14px', textAlign: 'right', position: 'relative' }}>
                     <button
                       type="button"
                       onClick={() => setActiveDropdownId(isMenuOpen ? null : item.id)}
@@ -434,19 +433,19 @@ export const OrderItemsSection: React.FC<OrderItemsSectionProps> = ({
                       <MoreVertical size={16} />
                     </button>
 
-                    {/* Action Dropdown Menu matching Figma Image 3:
-                        "Assign stock" and "Delivery status" (dim/inactive text appearance) */}
+                    {/* Action Dropdown Menu matching Figma Image 3 */}
                     {isMenuOpen && (
                       <div
                         style={{
                           position: 'absolute',
-                          right: '14px',
-                          top: '40px',
+                          right: '20px',
+                          top: isNearBottom ? 'auto' : '100%',
+                          bottom: isNearBottom ? '32px' : 'auto',
                           backgroundColor: isLightMode ? '#FFFFFF' : '#1E1E22',
                           borderRadius: '8px',
                           border: `1px solid ${borderColor}`,
                           boxShadow: '0 10px 25px rgba(0, 0, 0, 0.4)',
-                          zIndex: 30,
+                          zIndex: 50,
                           width: '180px',
                           padding: '4px',
                           textAlign: 'left',

@@ -140,11 +140,11 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
       style={{
         display: 'flex',
         flexDirection: 'row',
-        gap: '0',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '60px',
       }}
       onClick={() => {
         if (activeActionRowId) setActiveActionRowId(null);
@@ -152,10 +152,14 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
     >
       {/* LEFT COLUMN: Main Category Detail Content */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
-          paddingRight: '28px',
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
@@ -583,15 +587,20 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
         </div>
 
       {/* RIGHT COLUMN: Activity History Sidebar matching Image 2 */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '280px',
           flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          paddingLeft: '24px',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <div style={{ fontSize: '15px', fontWeight: 600, color: textColor }}>
@@ -641,7 +650,7 @@ export const CategoryDetailView: React.FC<CategoryDetailViewProps> = ({ category
             </div>
           ))}
         </div>
-      </div>
+      </aside>
 
       {/* Filter Modal */}
       <CategoryAccessoriesFilterModal

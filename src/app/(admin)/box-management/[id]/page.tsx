@@ -110,14 +110,12 @@ export default function BoxDetailsPage({ params }: { params: Promise<{ id: strin
   return (
     <div
       style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr) 300px',
-        gap: '24px',
+        display: 'flex',
         width: '100%',
-        alignItems: 'stretch',
+        height: '100%',
+        overflow: 'hidden',
         fontFamily: 'Rubik, var(--font-outfit), sans-serif',
         position: 'relative',
-        paddingBottom: '80px',
       }}
     >
       {/* Toast Feedback */}
@@ -143,7 +141,19 @@ export default function BoxDetailsPage({ params }: { params: Promise<{ id: strin
       )}
 
       {/* Main Left Content: Box Banner Card, Stat Cards, Tabs & Content */}
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div
+        className="custom-scrollbar"
+        style={{
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
+        }}
+      >
         {/* 1. Box Summary Banner Card matching Figma Image 5 */}
         <div
           style={{
@@ -516,19 +526,21 @@ export default function BoxDetailsPage({ params }: { params: Promise<{ id: strin
         )}
       </div>
 
-      {/* Right Side Column: Owner Info & Deployment History with thin demarcating line */}
+      {/* Right Side Column: Owner Info & Deployment History with thin demarcating line (Rule 11) */}
       <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '300px',
           flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: isLightMode ? '1px solid #E5E7EB' : '1px solid rgba(255, 255, 255, 0.08)',
-          paddingLeft: '24px',
-          alignSelf: 'stretch',
+          padding: '20px 24px 80px 24px',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
-        className="hide-on-mobile"
       >
         {/* Owner Info Section */}
         <div>

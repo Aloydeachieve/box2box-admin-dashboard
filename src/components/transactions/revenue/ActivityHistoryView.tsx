@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useAdmin } from '@/components/layout/AdminContext';
+import { FilterDurationModal } from './modals/FilterDurationModal';
 
 export const ActivityHistoryView: React.FC = () => {
   const { isLightMode } = useAdmin();
@@ -11,13 +12,10 @@ export const ActivityHistoryView: React.FC = () => {
   const textColor = isLightMode ? '#111827' : '#FFFFFF';
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
   const yellowColor = '#F5C842';
-  const dropdownBg = isLightMode ? '#FFFFFF' : '#1C1C20';
 
   const [activeTab, setActiveTab] = useState<'All' | 'Revenue rule' | 'Promotion' | 'Subscription'>('All');
-  const [duration, setDuration] = useState('Duration');
-  const [isDurationOpen, setIsDurationOpen] = useState(false);
-
-  const durationOptions = ['Today', 'Last 7 days', 'Last 30 days', 'All time'];
+  const [duration, setDuration] = useState('Last 7 days');
+  const [isDurationModalOpen, setIsDurationModalOpen] = useState(false);
 
   return (
     <div
@@ -27,9 +25,9 @@ export const ActivityHistoryView: React.FC = () => {
         width: '100%',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '80px',
+        paddingBottom: '32px',
+        boxSizing: 'border-box',
       }}
-      onClick={() => setIsDurationOpen(false)}
     >
       {/* Centralized Container Holding the Activity History (Matching users ActivityHistoryPageView) */}
       <div
@@ -97,76 +95,26 @@ export const ActivityHistoryView: React.FC = () => {
             })}
           </div>
 
-          {/* Duration Dropdown */}
-          <div style={{ position: 'relative' }}>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsDurationOpen(!isDurationOpen);
-              }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '7px 14px',
-                borderRadius: '8px',
-                border: `1px solid ${borderColor}`,
-                backgroundColor: 'transparent',
-                color: textColor,
-                fontSize: '12.5px',
-                cursor: 'pointer',
-              }}
-            >
-              <span>{duration}</span>
-              <ChevronDown size={14} color={subtextColor} />
-            </button>
-
-            {isDurationOpen && (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: '38px',
-                  backgroundColor: dropdownBg,
-                  border: `1px solid ${borderColor}`,
-                  borderRadius: '8px',
-                  padding: '4px',
-                  zIndex: 20,
-                  minWidth: '130px',
-                  boxShadow: '0 10px 25px rgba(0,0,0,0.3)',
-                }}
-              >
-                {durationOptions.map((opt) => (
-                  <div
-                    key={opt}
-                    onClick={() => {
-                      setDuration(opt);
-                      setIsDurationOpen(false);
-                    }}
-                    style={{
-                      padding: '8px 12px',
-                      fontSize: '12px',
-                      color: duration === opt ? yellowColor : textColor,
-                      cursor: 'pointer',
-                      borderRadius: '6px',
-                    }}
-                    onMouseOver={(e) =>
-                      (e.currentTarget.style.backgroundColor = isLightMode
-                        ? '#F3F4F6'
-                        : 'rgba(255, 255, 255, 0.05)')
-                    }
-                    onMouseOut={(e) =>
-                      (e.currentTarget.style.backgroundColor = 'transparent')
-                    }
-                  >
-                    {opt}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Duration Button (Pops up FilterDurationModal matching Figma Image 6) */}
+          <button
+            type="button"
+            onClick={() => setIsDurationModalOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              border: `1px solid ${borderColor}`,
+              backgroundColor: 'transparent',
+              color: textColor,
+              fontSize: '12.5px',
+              cursor: 'pointer',
+            }}
+          >
+            <span>{duration}</span>
+            <ChevronDown size={14} color={subtextColor} />
+          </button>
         </div>
 
         {/* ========================================================= */}
@@ -437,6 +385,15 @@ export const ActivityHistoryView: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Filter Duration Modal matching Figma Image 6 */}
+      <FilterDurationModal
+        isOpen={isDurationModalOpen}
+        onClose={() => setIsDurationModalOpen(false)}
+        selectedDuration={duration}
+        onSave={(val) => setDuration(val)}
+        isLightMode={isLightMode}
+      />
     </div>
   );
 };

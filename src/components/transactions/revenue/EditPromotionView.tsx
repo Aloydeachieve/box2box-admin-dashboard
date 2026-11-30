@@ -982,7 +982,7 @@ export const EditPromotionView: React.FC<EditPromotionViewProps> = ({ promoId = 
             }}
           >
             <span>Update promotion</span>
-            {isValid && <Box2BoxPulsingBadge size={14} inverted={false} />}
+            <Box2BoxPulsingBadge size={14} inverted={false} />
           </button>
         </div>
       </form>

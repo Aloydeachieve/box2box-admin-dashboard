@@ -480,7 +480,7 @@ export const InventoryBoxesView: React.FC = () => {
                     <tr
                       key={row.id}
                       style={{
-                        borderBottom: `1px solid ${borderColor}`,
+                        borderBottom: index === filteredModels.length - 1 ? 'none' : `1px solid ${borderColor}`,
                         fontSize: '13px',
                         color: textColor,
                       }}
@@ -589,8 +589,9 @@ export const InventoryBoxesView: React.FC = () => {
                             onClick={(e) => e.stopPropagation()}
                             style={{
                               position: 'absolute',
-                              ...(isNearBottom ? { bottom: '100%', marginBottom: '4px' } : { top: '100%', marginTop: '4px' }),
                               right: '18px',
+                              top: isNearBottom ? 'auto' : '100%',
+                              bottom: isNearBottom ? '32px' : 'auto',
                               backgroundColor: dropdownBg,
                               border: `1px solid ${borderColor}`,
                               borderRadius: '10px',
@@ -708,7 +709,7 @@ export const InventoryBoxesView: React.FC = () => {
                     <tr
                       key={row.id}
                       style={{
-                        borderBottom: `1px solid ${borderColor}`,
+                        borderBottom: index === filteredLocations.length - 1 ? 'none' : `1px solid ${borderColor}`,
                         fontSize: '13px',
                         color: textColor,
                       }}
@@ -825,8 +826,9 @@ export const InventoryBoxesView: React.FC = () => {
                             onClick={(e) => e.stopPropagation()}
                             style={{
                               position: 'absolute',
-                              ...(isNearBottom ? { bottom: '100%', marginBottom: '4px' } : { top: '100%', marginTop: '4px' }),
                               right: '18px',
+                              top: isNearBottom ? 'auto' : '100%',
+                              bottom: isNearBottom ? '32px' : 'auto',
                               backgroundColor: dropdownBg,
                               border: `1px solid ${borderColor}`,
                               borderRadius: '10px',

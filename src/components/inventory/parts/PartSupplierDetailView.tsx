@@ -95,11 +95,11 @@ export const PartSupplierDetailView: React.FC<PartSupplierDetailViewProps> = ({ 
     <div
       style={{
         display: 'flex',
-        gap: '24px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '40px',
       }}
       onClick={() => {
         if (activeActionRowId) setActiveActionRowId(null);
@@ -107,151 +107,153 @@ export const PartSupplierDetailView: React.FC<PartSupplierDetailViewProps> = ({ 
     >
       {/* LEFT COLUMN: MAIN CONTENT */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
-          paddingRight: '20px',
         }}
       >
-        {/* TOP CARD: SUPPLIER METADATA & 5 STAT CARDS (Image 4) */}
+        {/* TOP SUPPLIER INFO CARD (Image 2: In a small container on its own) */}
         <div
           style={{
             backgroundColor: cardBg,
             borderRadius: '16px',
             border: `1px solid ${borderColor}`,
-            padding: '24px',
+            padding: '20px 24px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '20px',
+            gap: '10px',
           }}
         >
           {/* Supplier Header */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h2 style={{ fontSize: '20px', fontWeight: 700, margin: 0, color: textColor }}>
-                {supplier.name}
-              </h2>
-              <span style={{ fontSize: '13px', color: subtextColor }}>#1234567879</span>
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '20px',
-                flexWrap: 'wrap',
-                fontSize: '13px',
-              }}
-            >
-              <div>
-                <span style={{ color: subtextColor }}>Email address </span>
-                <span style={{ color: textColor, fontWeight: 600 }}>{supplier.email}</span>
-              </div>
-              <div>
-                <span style={{ color: subtextColor }}>Location </span>
-                <span style={{ color: textColor, fontWeight: 600 }}>{supplier.location}</span>
-              </div>
-              <div>
-                <span style={{ color: subtextColor }}>Added by </span>
-                <span style={{ color: textColor, fontWeight: 600 }}>James Moses</span>
-              </div>
-              <div>
-                <span style={{ color: subtextColor }}>Last updated </span>
-                <span style={{ color: textColor, fontWeight: 600 }}>Aug 02, 2024 | 11:56 AM</span>
-              </div>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 700, margin: 0, color: textColor }}>
+              {supplier.name}
+            </h2>
+            <span style={{ fontSize: '13px', color: subtextColor }}>#1234567879</span>
           </div>
 
-          {/* 5 Stat Cards inside top block matching Image 4 */}
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-              gap: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '20px',
+              flexWrap: 'wrap',
+              fontSize: '13px',
             }}
           >
-            <div
-              style={{
-                backgroundColor: innerCardBg,
-                borderRadius: '12px',
-                border: `1px solid ${borderColor}`,
-                padding: '14px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-              }}
-            >
-              <div style={{ fontSize: '11px', color: subtextColor }}>Total Parts Purchased</div>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>12,000,000</div>
-              <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+12% today</div>
+            <div>
+              <span style={{ color: subtextColor }}>Email address </span>
+              <span style={{ color: textColor, fontWeight: 600 }}>{supplier.email}</span>
             </div>
+            <div>
+              <span style={{ color: subtextColor }}>Location </span>
+              <span style={{ color: textColor, fontWeight: 600 }}>{supplier.location}</span>
+            </div>
+            <div>
+              <span style={{ color: subtextColor }}>Added by </span>
+              <span style={{ color: textColor, fontWeight: 600 }}>James Moses</span>
+            </div>
+            <div>
+              <span style={{ color: subtextColor }}>Last updated </span>
+              <span style={{ color: textColor, fontWeight: 600 }}>Aug 02, 2024 | 11:56 AM</span>
+            </div>
+          </div>
+        </div>
 
-            <div
-              style={{
-                backgroundColor: innerCardBg,
-                borderRadius: '12px',
-                border: `1px solid ${borderColor}`,
-                padding: '14px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-              }}
-            >
-              <div style={{ fontSize: '11px', color: subtextColor }}>Total Amount Spent</div>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>₦ 7,935,000</div>
-              <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+12% today</div>
-            </div>
+        {/* 5 STAT CARDS SECTION (Image 2: Floating directly on page background without any enclosing container card) */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+            gap: '12px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: cardBg,
+              borderRadius: '14px',
+              border: `1px solid ${borderColor}`,
+              padding: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+            }}
+          >
+            <div style={{ fontSize: '11px', color: subtextColor }}>Total Parts Purchased</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>12,000,000</div>
+            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+12% today</div>
+          </div>
 
-            <div
-              style={{
-                backgroundColor: innerCardBg,
-                borderRadius: '12px',
-                border: `1px solid ${borderColor}`,
-                padding: '14px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-              }}
-            >
-              <div style={{ fontSize: '11px', color: subtextColor }}>Avg Price Per Part</div>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>₦ 30,908</div>
-              <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+2% today</div>
-            </div>
+          <div
+            style={{
+              backgroundColor: cardBg,
+              borderRadius: '14px',
+              border: `1px solid ${borderColor}`,
+              padding: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+            }}
+          >
+            <div style={{ fontSize: '11px', color: subtextColor }}>Total Amount Spent</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>₦ 7,935,000</div>
+            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+12% today</div>
+          </div>
 
-            <div
-              style={{
-                backgroundColor: innerCardBg,
-                borderRadius: '12px',
-                border: `1px solid ${borderColor}`,
-                padding: '14px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-              }}
-            >
-              <div style={{ fontSize: '11px', color: subtextColor }}>Total Faulty Parts</div>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>5</div>
-              <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+4% today</div>
-            </div>
+          <div
+            style={{
+              backgroundColor: cardBg,
+              borderRadius: '14px',
+              border: `1px solid ${borderColor}`,
+              padding: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+            }}
+          >
+            <div style={{ fontSize: '11px', color: subtextColor }}>Avg Price Per Part</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>₦ 30,908</div>
+            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+2% today</div>
+          </div>
 
-            <div
-              style={{
-                backgroundColor: innerCardBg,
-                borderRadius: '12px',
-                border: `1px solid ${borderColor}`,
-                padding: '14px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-              }}
-            >
-              <div style={{ fontSize: '11px', color: subtextColor }}>Total Available Parts</div>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>72%</div>
-              <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+2% today</div>
-            </div>
+          <div
+            style={{
+              backgroundColor: cardBg,
+              borderRadius: '14px',
+              border: `1px solid ${borderColor}`,
+              padding: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+            }}
+          >
+            <div style={{ fontSize: '11px', color: subtextColor }}>Total Faulty Parts</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>5</div>
+            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+4% today</div>
+          </div>
+
+          <div
+            style={{
+              backgroundColor: cardBg,
+              borderRadius: '14px',
+              border: `1px solid ${borderColor}`,
+              padding: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+            }}
+          >
+            <div style={{ fontSize: '11px', color: subtextColor }}>Total Available Parts</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: textColor }}>72%</div>
+            <div style={{ fontSize: '11px', color: '#10B981', fontWeight: 600 }}>+2% today</div>
           </div>
         </div>
 
@@ -314,10 +316,10 @@ export const PartSupplierDetailView: React.FC<PartSupplierDetailViewProps> = ({ 
             backgroundColor: cardBg,
             borderRadius: '16px',
             border: `1px solid ${borderColor}`,
-            overflow: 'hidden',
+            overflow: 'visible',
           }}
         >
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto', overflowY: 'visible' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
                   <tr
@@ -339,11 +341,14 @@ export const PartSupplierDetailView: React.FC<PartSupplierDetailViewProps> = ({ 
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredParts.map((row) => (
+                  {filteredParts.map((row, index) => {
+                    const isNearBottom = index >= filteredParts.length - 2;
+
+                    return (
                     <tr
                       key={row.id}
                       style={{
-                        borderBottom: `1px solid ${borderColor}`,
+                        borderBottom: index === filteredParts.length - 1 ? 'none' : `1px solid ${borderColor}`,
                         fontSize: '13px',
                         transition: 'background-color 0.15s ease',
                       }}
@@ -433,7 +438,8 @@ export const PartSupplierDetailView: React.FC<PartSupplierDetailViewProps> = ({ 
                             style={{
                               position: 'absolute',
                               right: '16px',
-                              top: '100%',
+                              top: isNearBottom ? 'auto' : '100%',
+                              bottom: isNearBottom ? '32px' : 'auto',
                               backgroundColor: isLightMode ? '#FFFFFF' : '#18181B',
                               border: `1px solid ${borderColor}`,
                               borderRadius: '10px',
@@ -552,26 +558,26 @@ export const PartSupplierDetailView: React.FC<PartSupplierDetailViewProps> = ({ 
                         )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           </div>
 
-          {/* Pagination Row */}
+          {/* Decoupled Pagination (Rule 1: Sitting cleanly on page background with adjacent chevrons) */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingTop: '14px',
-              borderTop: `1px solid ${borderColor}`,
+              gap: '12px',
+              marginTop: '14px',
               fontSize: '12px',
               color: subtextColor,
             }}
           >
             <div>1 - 100 of 5,000,045</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <button
                 type="button"
                 aria-label="Previous page"
@@ -609,15 +615,20 @@ export const PartSupplierDetailView: React.FC<PartSupplierDetailViewProps> = ({ 
         </div>
 
       {/* RIGHT SIDEBAR: ACTIVITY HISTORY (Matching Image 4) */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '280px',
           flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          paddingLeft: '20px',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <div style={{ fontSize: '15px', fontWeight: 700, color: textColor }}>
@@ -652,7 +663,7 @@ export const PartSupplierDetailView: React.FC<PartSupplierDetailViewProps> = ({ 
             </div>
           ))}
         </div>
-      </div>
+      </aside>
 
       {/* Toast Notification */}
       {activeToast && (

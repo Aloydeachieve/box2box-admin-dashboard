@@ -55,8 +55,9 @@ export default function ViewReportPage({
     <div
       style={{
         display: 'flex',
-        gap: '28px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         fontFamily: 'Rubik, var(--font-outfit), sans-serif',
         position: 'relative',
       }}
@@ -64,9 +65,13 @@ export default function ViewReportPage({
     >
       {/* Left Column: Report Details, Attachment, Participants, Summary */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
@@ -356,16 +361,21 @@ export default function ViewReportPage({
         </div>
       </div>
 
-      {/* Right Column: Activity History (STRICTLY NO DIVISION CARDS AS REQUESTED, JUST GENEROUS SPACING) */}
+      {/* Right Column: Activity History (Rule 11 Sticky & Independent Scroll) */}
       <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '320px',
           flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '20px 24px 80px 24px',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
-        className="hide-on-mobile"
       >
         <h3
           style={{

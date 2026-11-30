@@ -160,9 +160,6 @@ export const BoxBookingsFilterModal: React.FC<BoxBookingsFilterModalProps> = ({
           </button>
         </div>
 
-        {/* 1px Horizontal Hairline Divider */}
-        <div style={{ height: '1px', backgroundColor: borderColor, marginBottom: '14px' }} />
-
         {/* Clean Underline Text Tabs */}
         <div
           style={{

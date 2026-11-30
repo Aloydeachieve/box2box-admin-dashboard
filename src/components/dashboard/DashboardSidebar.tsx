@@ -133,18 +133,18 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       icon: Headphones,
       hasDropdown: true,
       subItems: [
-        { label: 'Support tickets', id: 'support_tickets', path: '/support' },
-        { label: 'Customer disputes', id: 'support_disputes', path: '/support/disputes' },
+        { label: 'Reports', id: 'support_reports', path: '/support' },
+        { label: 'Email', id: 'support_email', path: '/support/email' },
       ],
     },
     {
       id: 'fraud_alert',
-      label: 'Fraud alert',
+      label: 'Fraud Alert',
       icon: AlertTriangle,
       hasDropdown: true,
       subItems: [
-        { label: 'Tamper logs', id: 'fraud_tamper', path: '/fraud-alert' },
-        { label: 'Failed unlock attempts', id: 'fraud_unlocks', path: '/fraud-alert/unlocks' },
+        { label: 'Fraud log', id: 'fraud_log', path: '/fraud-alert' },
+        { label: 'Configuration', id: 'fraud_config', path: '/fraud-alert/configuration' },
       ],
     },
     {
@@ -329,7 +329,9 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                       const isSubActive =
                         activeTab === sub.id ||
                         (sub.id === 'rewards_configuration' && (activeTab === 'rewards' || activeTab === 'rewards_configuration')) ||
-                        (sub.id === 'inventory_boxes' && (activeTab === 'inventory' || activeTab === 'inventory_boxes'));
+                        (sub.id === 'inventory_boxes' && (activeTab === 'inventory' || activeTab === 'inventory_boxes')) ||
+                        (sub.id === 'support_reports' && (activeTab === 'support' || activeTab === 'support_reports')) ||
+                        (sub.id === 'fraud_log' && (activeTab === 'fraud_alert' || activeTab === 'fraud_log'));
 
                       return (
                         <div
@@ -406,13 +408,23 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
         {/* User Card from Figma: Stephanie / superadmin@box2box.ng */}
         <div
+          onClick={() => {
+            router.push('/account');
+            onSelectTab('account');
+          }}
+          title="Account profile"
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
             justifyContent: collapsed ? 'center' : 'flex-start',
             padding: '4px 6px',
+            cursor: 'pointer',
+            borderRadius: '6px',
+            transition: 'background-color 0.15s',
           }}
+          onMouseOver={(e) => (e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)')}
+          onMouseOut={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
         >
           <img
             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80"

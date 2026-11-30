@@ -218,9 +218,10 @@ export const InventoryUnitDetailView: React.FC<InventoryUnitDetailViewProps> = (
       style={{
         display: 'flex',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '30px',
       }}
       onClick={() => {
         if (activeActionRowId) setActiveActionRowId(null);
@@ -228,10 +229,17 @@ export const InventoryUnitDetailView: React.FC<InventoryUnitDetailViewProps> = (
     >
       {/* Left Main Content */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
-          paddingRight: '28px',
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
         }}
       >
         {/* 1. Unit Header Summary Section matching Image 4 */}
@@ -449,10 +457,10 @@ export const InventoryUnitDetailView: React.FC<InventoryUnitDetailViewProps> = (
             backgroundColor: cardBg,
             borderRadius: '16px',
             border: `1px solid ${borderColor}`,
-            overflow: 'hidden',
+            overflow: 'visible',
           }}
         >
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'visible' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr
@@ -502,7 +510,7 @@ export const InventoryUnitDetailView: React.FC<InventoryUnitDetailViewProps> = (
                     <tr
                       key={row.id}
                       style={{
-                        borderBottom: `1px solid ${borderColor}`,
+                        borderBottom: index === filteredParts.length - 1 ? 'none' : `1px solid ${borderColor}`,
                         fontSize: '13px',
                         color: textColor,
                       }}
@@ -586,8 +594,9 @@ export const InventoryUnitDetailView: React.FC<InventoryUnitDetailViewProps> = (
                             onClick={(e) => e.stopPropagation()}
                             style={{
                               position: 'absolute',
-                              ...(isNearBottom ? { bottom: '100%', marginBottom: '4px' } : { top: '100%', marginTop: '4px' }),
                               right: '18px',
+                              top: isNearBottom ? 'auto' : '100%',
+                              bottom: isNearBottom ? '32px' : 'auto',
                               backgroundColor: isLightMode ? '#FFFFFF' : '#18181B',
                               border: `1px solid ${borderColor}`,
                               borderRadius: '10px',
@@ -633,6 +642,7 @@ export const InventoryUnitDetailView: React.FC<InventoryUnitDetailViewProps> = (
                                 borderRadius: '6px',
                                 display: 'flex',
                                 alignItems: 'center',
+                                justifySelf: 'stretch',
                                 justifyContent: 'space-between',
                               }}
                               onMouseOver={(e) => (e.currentTarget.style.backgroundColor = isLightMode ? '#F3F4F6' : '#222226')}
@@ -676,18 +686,71 @@ export const InventoryUnitDetailView: React.FC<InventoryUnitDetailViewProps> = (
             </table>
           </div>
         </div>
+
+        {/* Decoupled Pagination (Rule 1) */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            marginTop: '14px',
+            fontSize: '12px',
+            color: subtextColor,
+          }}
+        >
+          <span>1 - 100 of 5,000,045</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              aria-label="Previous page"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                color: subtextColor,
+                cursor: 'pointer',
+                padding: '4px 6px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next page"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                color: subtextColor,
+                cursor: 'pointer',
+                padding: '4px 6px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Right-Hand Sidebar: Activity History matching exact user description */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '320px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          padding: '0 0 0 24px',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
-          flexShrink: 0,
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <div style={{ fontSize: '15px', fontWeight: 700, color: textColor }}>
@@ -723,7 +786,7 @@ export const InventoryUnitDetailView: React.FC<InventoryUnitDetailViewProps> = (
             </div>
           ))}
         </div>
-      </div>
+      </aside>
 
       {/* Filter Modal */}
       <InventoryPartsFilterModal

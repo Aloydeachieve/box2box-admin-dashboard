@@ -19,35 +19,36 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
 
   return (
-    <div
-      style={{
-        backgroundColor: cardBg,
-        borderRadius: '16px',
-        border: `1px solid ${borderColor}`,
-        padding: '20px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '16px',
-        boxShadow: isLightMode ? '0 4px 12px rgba(0, 0, 0, 0.04)' : 'none',
-      }}
-    >
-      <div style={{ width: '100%', overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '750px' }}>
-          <thead>
-            <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>User</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Action</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Source</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Points</th>
-              <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {history.map((item) => (
-              <tr
-                key={item.id}
-                style={{
-                  borderBottom: `1px solid ${borderColor}`,
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      {/* Table Card Container (Rule 1: rows only, lines touch edges) */}
+      <div
+        style={{
+          backgroundColor: cardBg,
+          borderRadius: '16px',
+          border: `1px solid ${borderColor}`,
+          overflow: 'visible',
+          boxShadow: isLightMode ? '0 4px 12px rgba(0, 0, 0, 0.04)' : 'none',
+        }}
+      >
+        <div style={{ width: '100%', overflow: 'visible' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <thead>
+              <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
+                <th style={{ padding: '12px 14px 12px 20px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>User</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Action</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Source</th>
+                <th style={{ padding: '12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Points</th>
+                <th style={{ padding: '12px 20px 12px 14px', fontSize: '11px', color: subtextColor, fontWeight: 600 }}>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map((item, index) => {
+                const isLast = index === history.length - 1;
+                return (
+                  <tr
+                    key={item.id}
+                    style={{
+                      borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
                   transition: 'background-color 0.15s ease',
                 }}
                 onMouseOver={(e) =>
@@ -58,7 +59,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                 }
               >
                 {/* User */}
-                <td style={{ padding: '14px 14px' }}>
+                <td style={{ padding: '14px 14px 14px 20px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div
                       style={{
@@ -109,28 +110,30 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                 </td>
 
                 {/* Date */}
-                <td style={{ padding: '14px 14px', fontSize: '12px', color: textColor }}>
+                <td style={{ padding: '14px 20px 14px 14px', fontSize: '12px', color: textColor }}>
                   {item.date}
                 </td>
               </tr>
-            ))}
+            );
+          })}
           </tbody>
         </table>
       </div>
+      </div>
 
-      {/* Pagination matching Image 4 */}
+      {/* Decoupled Pagination directly under table on page background (Rule 1) */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          paddingTop: '8px',
+          marginTop: '14px',
           fontSize: '12px',
           color: subtextColor,
         }}
       >
         <span>1 - 100 of 5,000,045</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <button
             type="button"
             disabled

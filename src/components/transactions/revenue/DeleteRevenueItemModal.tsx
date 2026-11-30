@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
+import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
 
 interface DeleteRevenueItemModalProps {
   isOpen: boolean;
@@ -193,9 +194,14 @@ export const DeleteRevenueItemModal: React.FC<DeleteRevenueItemModalProps> = ({
                   cursor: 'pointer',
                   boxShadow: '0 4px 12px rgba(220, 38, 38, 0.35)',
                   transition: 'background-color 0.15s ease',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
                 }}
               >
-                Delete {itemType}
+                <span>Delete {itemType}</span>
+                <Box2BoxPulsingBadge size={14} inverted={true} />
               </button>
             </div>
           </>

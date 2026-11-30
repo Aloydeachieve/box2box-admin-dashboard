@@ -548,11 +548,15 @@ export const AdminManagementView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredAdmins.map((admin) => (
+                  {filteredAdmins.map((admin, index) => {
+                    const isLast = index === filteredAdmins.length - 1;
+                    const isNearBottom = index >= filteredAdmins.length - 2;
+
+                    return (
                     <tr
                       key={admin.id}
                       style={{
-                        borderBottom: `1px solid ${borderColor}`,
+                        borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
                         transition: 'background-color 0.15s ease',
                       }}
                       onMouseOver={(e) =>
@@ -655,14 +659,15 @@ export const AdminManagementView: React.FC = () => {
                           <MoreVertical size={16} />
                         </button>
 
-                        {/* Action Dropdown Menu */}
+                        {/* Action Dropdown Menu (Rule 9: upward on bottom rows) */}
                         {activeMenuId === admin.id && (
                           <div
                             onClick={(e) => e.stopPropagation()}
                             style={{
                               position: 'absolute',
                               right: '20px',
-                              top: '45px',
+                              top: isNearBottom ? 'auto' : '45px',
+                              bottom: isNearBottom ? '32px' : 'auto',
                               backgroundColor: menuBg,
                               border: `1px solid ${borderColor}`,
                               borderRadius: '10px',
@@ -824,7 +829,8 @@ export const AdminManagementView: React.FC = () => {
                         )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -857,11 +863,15 @@ export const AdminManagementView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredBranches.map((branch) => (
+                  {filteredBranches.map((branch, index) => {
+                    const isLast = index === filteredBranches.length - 1;
+                    const isNearBottom = index >= filteredBranches.length - 2;
+
+                    return (
                     <tr
                       key={branch.id}
                       style={{
-                        borderBottom: `1px solid ${borderColor}`,
+                        borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
                         transition: 'background-color 0.15s ease',
                       }}
                       onMouseOver={(e) =>
@@ -925,14 +935,15 @@ export const AdminManagementView: React.FC = () => {
                           <MoreVertical size={16} />
                         </button>
 
-                        {/* Action Dropdown Menu */}
+                        {/* Action Dropdown Menu (Rule 9: upward on bottom rows) */}
                         {activeMenuId === branch.id && (
                           <div
                             onClick={(e) => e.stopPropagation()}
                             style={{
                               position: 'absolute',
                               right: '20px',
-                              top: '45px',
+                              top: isNearBottom ? 'auto' : '45px',
+                              bottom: isNearBottom ? '32px' : 'auto',
                               backgroundColor: menuBg,
                               border: `1px solid ${borderColor}`,
                               borderRadius: '10px',
@@ -1010,55 +1021,57 @@ export const AdminManagementView: React.FC = () => {
                         )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
+        </div>
 
-          {/* Table Footer: Pagination */}
-          <div
-            style={{
-              padding: '16px 20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-start',
-              gap: '16px',
-              fontSize: '12px',
-              color: subtextColor,
-            }}
-          >
-            <span>1 - 100 of 5,000,045</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: subtextColor,
-                  cursor: 'pointer',
-                  padding: '2px',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                type="button"
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: subtextColor,
-                  cursor: 'pointer',
-                  padding: '2px',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
+        {/* Decoupled Pagination directly under table on page background (Rule 1) */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            marginTop: '14px',
+            fontSize: '12px',
+            color: subtextColor,
+          }}
+        >
+          <span>1 - 100 of 5,000,045</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                padding: '4px 6px',
+                color: subtextColor,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                padding: '4px 6px',
+                color: textColor,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
           </div>
         </div>
       </div>

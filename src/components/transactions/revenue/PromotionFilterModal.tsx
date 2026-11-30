@@ -173,15 +173,6 @@ export const PromotionFilterModal: React.FC<PromotionFilterModalProps> = ({
           </button>
         </div>
 
-        {/* Divider */}
-        <div
-          style={{
-            height: '1px',
-            backgroundColor: borderColor,
-            marginBottom: '16px',
-          }}
-        />
-
         {/* Tabs - Type 4 clean underline tabs */}
         <div
           style={{

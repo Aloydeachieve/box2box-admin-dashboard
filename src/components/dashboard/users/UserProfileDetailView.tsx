@@ -138,9 +138,29 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
   ];
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '24px', width: '100%', alignItems: 'stretch', paddingBottom: '80px' }}>
+    <div
+      style={{
+        display: 'flex',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        color: textColor,
+      }}
+    >
       {/* Main Left Content: Profile, Summary, Charts, Tabs & Tables */}
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div
+        className="custom-scrollbar"
+        style={{
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '14px',
+        }}
+      >
         {/* 1. User Profile Details Banner Card matching Figma Image 1 & 4 */}
         <div
           style={{
@@ -1260,20 +1280,19 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
 
       {/* Right Side Section: Activity history matching Figma Image 2 */}
       <aside
+        className="custom-scrollbar hide-on-mobile profile-activity-sidebar"
         style={{
           width: '320px',
-          backgroundColor: 'transparent',
-          borderRadius: 0,
-          border: 'none',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
           borderLeft: isLightMode ? '1px solid #E5E7EB' : '1px solid rgba(255, 255, 255, 0.08)',
-          padding: '0 0 0 24px',
+          padding: '20px 24px 80px 24px',
           display: 'flex',
           flexDirection: 'column',
           gap: '16px',
-          flexShrink: 0,
-          alignSelf: 'stretch',
         }}
-        className="profile-activity-sidebar"
       >
         {/* Clickable Header Button Row */}
         <div

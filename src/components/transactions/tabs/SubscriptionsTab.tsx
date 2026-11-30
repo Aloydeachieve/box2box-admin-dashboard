@@ -1,6 +1,9 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { SubscriptionsFilterState } from '../modals/SubscriptionsFilterModal';
 
 export interface SubscriptionTransactionItem {
@@ -78,6 +81,7 @@ export const SubscriptionsTab: React.FC<SubscriptionsTabProps> = ({
   filters,
   isLightMode = false,
 }) => {
+  const router = useRouter();
   const borderColor = isLightMode ? '#E5E7EB' : 'rgba(255, 255, 255, 0.08)';
   const textColor = isLightMode ? '#111827' : '#FFFFFF';
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
@@ -159,10 +163,10 @@ export const SubscriptionsTab: React.FC<SubscriptionsTabProps> = ({
           borderRadius: '16px',
           border: `1px solid ${borderColor}`,
           backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
-          overflow: 'hidden',
+          overflow: 'visible',
         }}
       >
-        <div style={{ width: '100%', overflowX: 'auto' }}>
+        <div style={{ width: '100%', overflow: 'visible' }}>
           <table
             style={{
               width: '100%',
@@ -191,11 +195,13 @@ export const SubscriptionsTab: React.FC<SubscriptionsTabProps> = ({
               </tr>
             </thead>
             <tbody>
-              {filteredItems.map((sub) => (
+              {filteredItems.map((sub, index) => {
+                const isLast = index === filteredItems.length - 1;
+                return (
                 <tr
                   key={sub.id}
                   style={{
-                    borderBottom: `1px solid ${borderColor}`,
+                    borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
                     transition: 'background-color 0.15s ease',
                   }}
                   onMouseOver={(e) =>
@@ -208,40 +214,37 @@ export const SubscriptionsTab: React.FC<SubscriptionsTabProps> = ({
                   }
                 >
                   {/* Subscription ID */}
-                  <td style={{ padding: '16px 20px', fontWeight: 600, color: textColor }}>
+                  <td
+                    onClick={() => {
+                      const cleanId = sub.subscriptionId ? sub.subscriptionId.replace('#', '') : sub.id;
+                      router.push(`/transactions/subscriptions/${cleanId}`);
+                    }}
+                    style={{
+                      padding: '16px 20px',
+                      fontWeight: 600,
+                      color: textColor,
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                    }}
+                  >
                     {sub.subscriptionId}
                   </td>
 
                   {/* Customer Avatar & Details */}
-                  <td style={{ padding: '16px 20px' }}>
+                  <td
+                    onClick={() => router.push('/users/1')}
+                    style={{ padding: '16px 20px', cursor: 'pointer' }}
+                  >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <div
-                        style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '50%',
-                          backgroundColor: '#374151',
-                          overflow: 'hidden',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {sub.customer.avatar ? (
-                          <img
-                            src={sub.customer.avatar}
-                            alt={sub.customer.name}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          />
-                        ) : (
-                          <span style={{ fontSize: '11px', fontWeight: 600, color: '#FFFFFF' }}>
-                            {sub.customer.name.charAt(0)}
-                          </span>
-                        )}
-                      </div>
+                      <UserAvatar
+                        src={sub.customer.avatar}
+                        name={sub.customer.name}
+                        size={32}
+                      />
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        <span style={{ fontWeight: 600, color: textColor }}>{sub.customer.name}</span>
+                        <span style={{ fontWeight: 600, color: textColor, textDecoration: 'underline' }}>
+                          {sub.customer.name}
+                        </span>
                         <span style={{ fontSize: '11px', color: subtextColor }}>
                           {sub.customer.phone}
                         </span>
@@ -295,6 +298,10 @@ export const SubscriptionsTab: React.FC<SubscriptionsTabProps> = ({
                   <td style={{ padding: '16px 20px' }}>
                     <button
                       type="button"
+                      onClick={() => {
+                        const cleanId = sub.subscriptionId ? sub.subscriptionId.replace('#', '') : sub.id;
+                        router.push(`/transactions/${cleanId}?type=subscription`);
+                      }}
                       style={{
                         background: 'none',
                         border: 'none',
@@ -309,9 +316,58 @@ export const SubscriptionsTab: React.FC<SubscriptionsTabProps> = ({
                     </button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* Decoupled Pagination directly under table on page background (Rule 1) */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          marginTop: '14px',
+          fontSize: '12px',
+          color: subtextColor,
+        }}
+      >
+        <span>1 - 100 of 5,000,045</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <button
+            type="button"
+            disabled
+            style={{
+              background: 'none',
+              border: `1px solid ${borderColor}`,
+              borderRadius: '6px',
+              padding: '4px 6px',
+              color: subtextColor,
+              opacity: 0.5,
+              cursor: 'not-allowed',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <ChevronLeft size={14} />
+          </button>
+          <button
+            type="button"
+            style={{
+              background: 'none',
+              border: `1px solid ${borderColor}`,
+              borderRadius: '6px',
+              padding: '4px 6px',
+              color: textColor,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <ChevronRight size={14} />
+          </button>
         </div>
       </div>
     </div>

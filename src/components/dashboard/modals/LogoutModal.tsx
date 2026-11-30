@@ -3,6 +3,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
 
 interface LogoutModalProps {
   isOpen: boolean;
@@ -179,12 +180,17 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
               fontSize: '13px',
               border: 'none',
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
               transition: 'background-color 0.15s ease',
             }}
             onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#DC2626')}
             onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#EF4444')}
           >
-            Log out
+            <span>Log out</span>
+            <Box2BoxPulsingBadge size={14} inverted={true} />
           </button>
         </div>
       </div>

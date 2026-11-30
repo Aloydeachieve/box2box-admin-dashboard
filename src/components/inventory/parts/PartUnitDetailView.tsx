@@ -101,18 +101,23 @@ export const PartUnitDetailView: React.FC<PartUnitDetailViewProps> = ({
     <div
       style={{
         display: 'flex',
-        flex: 1,
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        minHeight: 'calc(100vh - 120px)',
       }}
     >
       {/* LEFT COLUMN: UNIT DETAILS (Matching Image 3) */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
-          paddingRight: '32px',
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
@@ -277,15 +282,20 @@ export const PartUnitDetailView: React.FC<PartUnitDetailViewProps> = ({
       </div>
 
       {/* RIGHT COLUMN: ACTIVITY HISTORY (Matching Image 3) */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '320px',
           flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          paddingLeft: '24px',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <h3
@@ -363,7 +373,7 @@ export const PartUnitDetailView: React.FC<PartUnitDetailViewProps> = ({
             </div>
           ))}
         </div>
-      </div>
+      </aside>
 
       {/* Toast Notification */}
       {activeToast && (

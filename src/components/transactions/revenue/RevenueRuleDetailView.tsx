@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, ChevronDown, ChevronLeft, ChevronRight, X, Check } from 'lucide-react';
 import { useAdmin } from '@/components/layout/AdminContext';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
+import { DeleteRevenueItemModal } from './DeleteRevenueItemModal';
 
 interface RevenueRuleDetailViewProps {
   ruleId?: string;
@@ -12,7 +13,7 @@ interface RevenueRuleDetailViewProps {
 
 export const RevenueRuleDetailView: React.FC<RevenueRuleDetailViewProps> = ({ ruleId = 'rule-1' }) => {
   const router = useRouter();
-  const { isLightMode } = useAdmin();
+  const { isLightMode, setHeaderActions } = useAdmin();
 
   const textColor = isLightMode ? '#111827' : '#FFFFFF';
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
@@ -24,7 +25,28 @@ export const RevenueRuleDetailView: React.FC<RevenueRuleDetailViewProps> = ({ ru
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [activeFilterTab, setActiveFilterTab] = useState<'User' | 'Duration'>('User');
+
+  // Wire Top Header Actions (Edit & Delete)
+  useEffect(() => {
+    setHeaderActions([
+      {
+        label: 'Edit',
+        onClick: () =>
+          router.push(`/transactions/revenue-configuration/rules/${ruleId}/edit`),
+      },
+      {
+        label: 'Delete',
+        onClick: () => setIsDeleteModalOpen(true),
+        color: '#EF4444',
+      },
+    ]);
+
+    return () => {
+      setHeaderActions([]);
+    };
+  }, [setHeaderActions, router, ruleId]);
 
   // Filter selections
   const userOptions = ['All', 'Customer', 'Rider', 'Box owner'];
@@ -131,27 +153,29 @@ export const RevenueRuleDetailView: React.FC<RevenueRuleDetailViewProps> = ({ ru
     <div
       style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '28px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '80px',
       }}
     >
-      {/* 2-Column Responsive Layout: Left Main Column & Border-Divided Right Activity Sidebar */}
+      {/* ========================================================= */}
+      {/* LEFT COLUMN: Top Info Card + Decoupled Stats & Table */}
+      {/* ========================================================= */}
       <div
+        className="custom-scrollbar"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 280px',
-          gap: '32px',
-          alignItems: 'stretch',
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '28px',
         }}
       >
-        {/* ========================================================= */}
-        {/* LEFT COLUMN: Top Info Card + Decoupled Stats & Table */}
-        {/* ========================================================= */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', minWidth: 0 }}>
           {/* 1. Top Section: Detailed Information Card (Matching Image 5) */}
           <div
             style={{
@@ -344,18 +368,16 @@ export const RevenueRuleDetailView: React.FC<RevenueRuleDetailViewProps> = ({ ru
               ))}
             </div>
 
-            {/* Standalone Table Card Container (Only encloses rows & pagination) */}
+            {/* Standalone Table Card Container (Rule 1: rows only) */}
             <div
               style={{
                 borderRadius: '16px',
                 border: `1px solid ${borderColor}`,
                 backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column',
+                overflow: 'visible',
               }}
             >
-              <div style={{ overflowX: 'auto', width: '100%' }}>
+              <div style={{ overflow: 'visible', width: '100%' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead>
                     <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
@@ -377,11 +399,13 @@ export const RevenueRuleDetailView: React.FC<RevenueRuleDetailViewProps> = ({ ru
                     </tr>
                   </thead>
                   <tbody>
-                    {transactions.map((tx) => (
+                    {transactions.map((tx, index) => {
+                      const isLast = index === transactions.length - 1;
+                      return (
                       <tr
                         key={tx.id}
                         style={{
-                          borderBottom: `1px solid ${borderColor}`,
+                          borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
                           fontSize: '12.5px',
                         }}
                       >
@@ -407,120 +431,137 @@ export const RevenueRuleDetailView: React.FC<RevenueRuleDetailViewProps> = ({ ru
                           {tx.date}
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
+            </div>
 
-              {/* Table Pagination Bar */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'flex-start',
-                  gap: '16px',
-                  padding: '14px 18px',
-                  borderTop: `1px solid ${borderColor}`,
-                  fontSize: '12px',
-                  color: subtextColor,
-                }}
-              >
-                <span>1 - 100 of 5,000,045</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <button
-                    type="button"
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: subtextColor,
-                      cursor: 'pointer',
-                      padding: '2px',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      color: subtextColor,
-                      cursor: 'pointer',
-                      padding: '2px',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
+            {/* Decoupled Pagination directly under table on page background (Rule 1) */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                marginTop: '14px',
+                fontSize: '12px',
+                color: subtextColor,
+              }}
+            >
+              <span>1 - 100 of 5,000,045</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <button
+                  type="button"
+                  style={{
+                    background: 'none',
+                    border: `1px solid ${borderColor}`,
+                    borderRadius: '6px',
+                    padding: '4px 6px',
+                    color: subtextColor,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <button
+                  type="button"
+                  style={{
+                    background: 'none',
+                    border: `1px solid ${borderColor}`,
+                    borderRadius: '6px',
+                    padding: '4px 6px',
+                    color: textColor,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <ChevronRight size={14} />
+                </button>
               </div>
             </div>
           </div>
-        </div>
+      </div>
 
-        {/* ========================================================= */}
-        {/* RIGHT COLUMN: Activity History Feed (Matching Image 5) */}
-        {/* ========================================================= */}
-        <div
+      {/* ========================================================= */}
+      {/* RIGHT COLUMN: Activity History Feed (Sticky & Independent Scroll, Rule 11) */}
+      {/* ========================================================= */}
+      <aside
+        className="custom-scrollbar hide-on-mobile"
+        style={{
+          width: '280px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '18px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
+        }}
+      >
+        <h3
           style={{
-            borderLeft: `1px solid ${borderColor}`,
-            paddingLeft: '24px',
-            alignSelf: 'stretch',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '18px',
+            fontSize: '14px',
+            fontWeight: 700,
+            color: textColor,
+            margin: 0,
           }}
         >
-          <h3
-            style={{
-              fontSize: '14px',
-              fontWeight: 700,
-              color: textColor,
-              margin: 0,
-            }}
-          >
-            Activity history
-          </h3>
+          Activity history
+        </h3>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            {activityItems.map((item, idx) => (
-              <div
-                key={idx}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {activityItems.map((item, idx) => (
+            <div
+              key={idx}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '12px',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: textColor }}>
+                  {item.title}
+                </span>
+                <span style={{ fontSize: '11.5px', color: subtextColor }}>{item.detail}</span>
+                <span style={{ fontSize: '11.5px', color: subtextColor }}>{item.user}</span>
+                <span style={{ fontSize: '11px', color: subtextColor }}>{item.time}</span>
+              </div>
+
+              <span
                 style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  justifyContent: 'space-between',
-                  gap: '12px',
+                  fontSize: '11px',
+                  color: subtextColor,
+                  padding: '2px 6px',
+                  borderRadius: '4px',
+                  backgroundColor: isLightMode ? '#F3F4F6' : 'rgba(255, 255, 255, 0.05)',
                 }}
               >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 600, color: textColor }}>
-                    {item.title}
-                  </span>
-                  <span style={{ fontSize: '11.5px', color: subtextColor }}>{item.detail}</span>
-                  <span style={{ fontSize: '11.5px', color: subtextColor }}>{item.user}</span>
-                  <span style={{ fontSize: '11px', color: subtextColor }}>{item.time}</span>
-                </div>
-
-                <span
-                  style={{
-                    fontSize: '11px',
-                    color: subtextColor,
-                    padding: '2px 6px',
-                    borderRadius: '4px',
-                    backgroundColor: isLightMode ? '#F3F4F6' : 'rgba(255, 255, 255, 0.05)',
-                  }}
-                >
-                  {item.badge}
-                </span>
-              </div>
-            ))}
-          </div>
+                {item.badge}
+              </span>
+            </div>
+          ))}
         </div>
-      </div>
+      </aside>
+
+      {/* Delete Confirmation Modal (Rule 2 with Box2BoxPulsingBadge) */}
+      <DeleteRevenueItemModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        itemType="revenue rule"
+        itemName="Booking commission"
+        onConfirm={() => {
+          setIsDeleteModalOpen(false);
+          router.push('/transactions/revenue-configuration?tab=rules');
+        }}
+      />
 
       {/* ========================================================= */}
       {/* FILTER MODAL (Type 4 Tabbed Filter Modal, Fixed Height 440px) */}
@@ -564,7 +605,7 @@ export const RevenueRuleDetailView: React.FC<RevenueRuleDetailViewProps> = ({ ru
               }}
             >
               <h3 style={{ fontSize: '15px', fontWeight: 700, color: textColor, margin: 0 }}>
-                Filter
+                Filter Table
               </h3>
               <button
                 type="button"
@@ -586,9 +627,6 @@ export const RevenueRuleDetailView: React.FC<RevenueRuleDetailViewProps> = ({ ru
                 <X size={14} />
               </button>
             </div>
-
-            {/* Hairline Divider */}
-            <div style={{ height: '1px', backgroundColor: borderColor }} />
 
             {/* Underline Tabs: User & Duration (Rule 3 Type 4) */}
             <div

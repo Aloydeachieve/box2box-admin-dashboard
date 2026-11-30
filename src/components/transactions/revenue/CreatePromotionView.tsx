@@ -918,7 +918,7 @@ export const CreatePromotionView: React.FC = () => {
             }}
           >
             <span>Create promotion</span>
-            {isValid && <Box2BoxPulsingBadge size={14} inverted={false} />}
+            <Box2BoxPulsingBadge size={14} inverted={false} />
           </button>
         </div>
       </form>

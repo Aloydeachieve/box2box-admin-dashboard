@@ -197,27 +197,30 @@ export const RevenueConfigurationView: React.FC = () => {
     <div
       style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '32px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '80px',
       }}
       onClick={() => setActiveMenuId(null)}
     >
-      {/* 2-Column Screen Sectioning: Middle Column & Clean Border-Divided Right Sidebar */}
+      {/* LEFT COLUMN: 3 Decoupled Tables (scrollable independently, scrollbar at dividing line) */}
       <div
+        className="custom-scrollbar"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 320px',
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '24px 32px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
           gap: '32px',
-          alignItems: 'stretch',
+          boxSizing: 'border-box',
         }}
       >
-        {/* LEFT COLUMN: 3 Decoupled Tables */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-          {/* ========================================================= */}
+        {/* ========================================================= */}
           {/* 1. REVENUE RULES TABLE */}
           {/* ========================================================= */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -273,7 +276,7 @@ export const RevenueConfigurationView: React.FC = () => {
                 overflow: 'visible',
               }}
             >
-              <div style={{ width: '100%', overflowX: 'auto' }}>
+              <div style={{ width: '100%', overflow: 'visible' }}>
                 <table
                   style={{
                     width: '100%',
@@ -303,11 +306,12 @@ export const RevenueConfigurationView: React.FC = () => {
                     {revenueRules.map((rule, index) => {
                       const isMenuOpen = activeMenuId === `rule-${rule.id}`;
                       const isLastRows = index >= revenueRules.length - 2;
+                      const isLast = index === revenueRules.length - 1;
                       return (
                         <tr
                           key={rule.id}
                           style={{
-                            borderBottom: `1px solid ${borderColor}`,
+                            borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
                             transition: 'background-color 0.15s ease',
                           }}
                           onMouseOver={(e) =>
@@ -568,7 +572,7 @@ export const RevenueConfigurationView: React.FC = () => {
                 overflow: 'visible',
               }}
             >
-              <div style={{ width: '100%', overflowX: 'auto' }}>
+              <div style={{ width: '100%', overflow: 'visible' }}>
                 <table
                   style={{
                     width: '100%',
@@ -599,11 +603,12 @@ export const RevenueConfigurationView: React.FC = () => {
                     {promotions.map((promo, index) => {
                       const isMenuOpen = activeMenuId === `promo-${promo.id}`;
                       const isLastRows = index >= promotions.length - 2;
+                      const isLast = index === promotions.length - 1;
                       return (
                         <tr
                           key={promo.id}
                           style={{
-                            borderBottom: `1px solid ${borderColor}`,
+                            borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
                             transition: 'background-color 0.15s ease',
                           }}
                           onMouseOver={(e) =>
@@ -867,7 +872,7 @@ export const RevenueConfigurationView: React.FC = () => {
                 overflow: 'visible',
               }}
             >
-              <div style={{ width: '100%', overflowX: 'auto' }}>
+              <div style={{ width: '100%', overflow: 'visible' }}>
                 <table
                   style={{
                     width: '100%',
@@ -898,11 +903,12 @@ export const RevenueConfigurationView: React.FC = () => {
                     {subscriptions.map((sub, index) => {
                       const isMenuOpen = activeMenuId === `sub-${sub.id}`;
                       const isLastRows = index >= subscriptions.length - 2;
+                      const isLast = index === subscriptions.length - 1;
                       return (
                         <tr
                           key={sub.id}
                           style={{
-                            borderBottom: `1px solid ${borderColor}`,
+                            borderBottom: isLast ? 'none' : `1px solid ${borderColor}`,
                             transition: 'background-color 0.15s ease',
                           }}
                           onMouseOver={(e) =>
@@ -1113,17 +1119,23 @@ export const RevenueConfigurationView: React.FC = () => {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Natural border-divided column (straight 1px line top-to-bottom, no card wrapper) */}
-        <div
-          style={{
-            borderLeft: `1px solid ${borderColor}`,
-            paddingLeft: '28px',
-            alignSelf: 'stretch',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '20px',
-          }}
-        >
+      {/* RIGHT COLUMN: Static Right Sidebar with independent scrollbar at edge of screen (Rule 11) */}
+      <aside
+        className="custom-scrollbar hide-on-mobile"
+        style={{
+          width: '320px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '24px 24px 80px 28px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
+          boxSizing: 'border-box',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
+        }}
+      >
           {/* Header Row: Functions as interactive button to open full activity history */}
           <div
             onClick={() => router.push('/transactions/revenue-configuration/activity')}
@@ -1439,8 +1451,7 @@ export const RevenueConfigurationView: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
-      </div>
+      </aside>
 
       {/* Delete Confirmation & Success Modal */}
       <DeleteRevenueItemModal

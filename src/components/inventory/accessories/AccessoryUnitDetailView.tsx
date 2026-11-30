@@ -7,6 +7,8 @@ import {
   Edit,
   UserPlus,
   RotateCcw,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useAdmin } from '@/components/layout/AdminContext';
 import { ToastNotification } from '@/components/common/ToastNotification';
@@ -168,9 +170,10 @@ export const AccessoryUnitDetailView: React.FC<AccessoryUnitDetailViewProps> = (
       style={{
         display: 'flex',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '30px',
       }}
       onClick={() => {
         if (activeActionRowId) setActiveActionRowId(null);
@@ -178,10 +181,14 @@ export const AccessoryUnitDetailView: React.FC<AccessoryUnitDetailViewProps> = (
     >
       {/* Left Main Content Column with 28px padding before Activity History divider */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
-          paddingRight: '28px',
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
@@ -295,31 +302,21 @@ export const AccessoryUnitDetailView: React.FC<AccessoryUnitDetailViewProps> = (
           </div>
         </div>
 
-        {/* BOTTOM CARD: PARTS TABLE matching Image 4 */}
+        {/* Table Title hanging cleanly above table on page background (Rule 1) */}
+        <div style={{ fontSize: '16px', fontWeight: 700, color: textColor, marginBottom: '-8px' }}>
+          Parts
+        </div>
+
+        {/* Table Card Container (Rule 1 & Rule 6) */}
         <div
           style={{
             backgroundColor: cardBg,
             borderRadius: '16px',
             border: `1px solid ${borderColor}`,
-            padding: '24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
+            overflow: 'visible',
           }}
         >
-          <div style={{ fontSize: '16px', fontWeight: 700, color: textColor }}>
-            Parts
-          </div>
-
-          {/* Inner border container enclosing table (per user requirement) */}
-          <div
-            style={{
-              borderRadius: '12px',
-              border: `1px solid ${borderColor}`,
-              overflow: 'hidden',
-            }}
-          >
-            <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'visible' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ borderBottom: `1px solid ${borderColor}` }}>
@@ -344,201 +341,257 @@ export const AccessoryUnitDetailView: React.FC<AccessoryUnitDetailViewProps> = (
                 </tr>
               </thead>
               <tbody>
-                {parts.map((row) => (
-                  <tr
-                    key={row.id}
-                    style={{
-                      borderBottom: `1px solid ${borderColor}`,
-                      transition: 'background-color 0.15s ease',
-                    }}
-                    onMouseOver={(e) => {
-                      e.currentTarget.style.backgroundColor = isLightMode
-                        ? 'rgba(0, 0, 0, 0.02)'
-                        : 'rgba(255, 255, 255, 0.02)';
-                    }}
-                    onMouseOut={(e) => {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }}
-                  >
-                    {/* Part */}
-                    <td style={{ padding: '16px 14px', fontSize: '13px', color: textColor, fontWeight: 500 }}>
-                      {row.part}
-                    </td>
+                {parts.map((row, index) => {
+                  const isNearBottom = index >= parts.length - 2;
 
-                    {/* Part ID */}
-                    <td style={{ padding: '16px 14px', fontSize: '13px', color: textColor, fontWeight: 500 }}>
-                      {row.partId}
-                    </td>
+                  return (
+                    <tr
+                      key={row.id}
+                      style={{
+                        borderBottom: index === parts.length - 1 ? 'none' : `1px solid ${borderColor}`,
+                        transition: 'background-color 0.15s ease',
+                      }}
+                      onMouseOver={(e) => {
+                        e.currentTarget.style.backgroundColor = isLightMode
+                          ? 'rgba(0, 0, 0, 0.02)'
+                          : 'rgba(255, 255, 255, 0.02)';
+                      }}
+                      onMouseOut={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      {/* Part */}
+                      <td style={{ padding: '16px 14px', fontSize: '13px', color: textColor, fontWeight: 500 }}>
+                        {row.part}
+                      </td>
 
-                    {/* Supplier */}
-                    <td style={{ padding: '16px 14px', fontSize: '13px', color: textColor, fontWeight: 500 }}>
-                      {row.supplier}
-                    </td>
+                      {/* Part ID */}
+                      <td style={{ padding: '16px 14px', fontSize: '13px', color: textColor, fontWeight: 500 }}>
+                        {row.partId}
+                      </td>
 
-                    {/* Installed by */}
-                    <td style={{ padding: '16px 14px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column' }}>
-                        <span style={{ fontSize: '13px', color: textColor, fontWeight: 600 }}>
-                          {row.installedBy}
-                        </span>
-                        <span style={{ fontSize: '11px', color: subtextColor, marginTop: '2px' }}>
-                          {row.installedDate}
-                        </span>
-                      </div>
-                    </td>
+                      {/* Supplier */}
+                      <td style={{ padding: '16px 14px', fontSize: '13px', color: textColor, fontWeight: 500 }}>
+                        {row.supplier}
+                      </td>
 
-                    {/* Status badge */}
-                    <td style={{ padding: '16px 14px' }}>
-                      <span
-                        style={{
-                          padding: '3px 10px',
-                          borderRadius: '12px',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          backgroundColor:
-                            row.status === 'Good'
-                              ? 'rgba(16, 185, 129, 0.15)'
-                              : 'rgba(239, 68, 68, 0.15)',
-                          color: row.status === 'Good' ? '#10B981' : '#EF4444',
-                        }}
-                      >
-                        {row.status}
-                      </span>
-                    </td>
+                      {/* Installed by */}
+                      <td style={{ padding: '16px 14px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column' }}>
+                          <span style={{ fontSize: '13px', color: textColor, fontWeight: 600 }}>
+                            {row.installedBy}
+                          </span>
+                          <span style={{ fontSize: '11px', color: subtextColor, marginTop: '2px' }}>
+                            {row.installedDate}
+                          </span>
+                        </div>
+                      </td>
 
-                    {/* Action Column */}
-                    <td style={{ padding: '16px 14px', textAlign: 'right', position: 'relative' }}>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveActionRowId(activeActionRowId === row.id ? null : row.id);
-                        }}
-                        aria-label="Actions"
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: subtextColor,
-                          cursor: 'pointer',
-                          padding: '4px',
-                        }}
-                      >
-                        <MoreVertical size={16} />
-                      </button>
-
-                      {/* 3-Dot Action Dropdown matching user prompt */}
-                      {activeActionRowId === row.id && (
-                        <div
-                          onClick={(e) => e.stopPropagation()}
+                      {/* Status badge */}
+                      <td style={{ padding: '16px 14px' }}>
+                        <span
                           style={{
-                            position: 'absolute',
-                            right: '16px',
-                            top: '100%',
-                            backgroundColor: dropdownBg,
-                            border: `1px solid ${borderColor}`,
-                            borderRadius: '10px',
-                            padding: '6px',
-                            minWidth: '185px',
-                            zIndex: 50,
-                            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5)',
-                            textAlign: 'left',
+                            padding: '3px 10px',
+                            borderRadius: '12px',
+                            fontSize: '11px',
+                            fontWeight: 600,
+                            backgroundColor:
+                              row.status === 'Good'
+                                ? 'rgba(16, 185, 129, 0.15)'
+                                : 'rgba(239, 68, 68, 0.15)',
+                            color: row.status === 'Good' ? '#10B981' : '#EF4444',
                           }}
                         >
-                          {/* Replace parts -> opens ReplacePartDrawer */}
-                          <div
-                            onClick={() => handleOpenReplace(row)}
-                            style={{
-                              padding: '8px 10px',
-                              fontSize: '12px',
-                              color: textColor,
-                              cursor: 'pointer',
-                              borderRadius: '6px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '8px',
-                            }}
-                            onMouseOver={(e) =>
-                              (e.currentTarget.style.backgroundColor = isLightMode
-                                ? '#F3F4F6'
-                                : '#222226')
-                            }
-                            onMouseOut={(e) =>
-                              (e.currentTarget.style.backgroundColor = 'transparent')
-                            }
-                          >
-                            <span>Replace parts</span>
-                          </div>
+                          {row.status}
+                        </span>
+                      </td>
 
-                          {/* Mark as faulty with on/off switch */}
+                      {/* Action Column */}
+                      <td style={{ padding: '16px 14px', textAlign: 'right', position: 'relative' }}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveActionRowId(activeActionRowId === row.id ? null : row.id);
+                          }}
+                          aria-label="Actions"
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: subtextColor,
+                            cursor: 'pointer',
+                            padding: '4px',
+                          }}
+                        >
+                          <MoreVertical size={16} />
+                        </button>
+
+                        {/* 3-Dot Action Dropdown matching user prompt */}
+                        {activeActionRowId === row.id && (
                           <div
-                            onClick={() => handleToggleFaultyRow(row.id)}
+                            onClick={(e) => e.stopPropagation()}
                             style={{
-                              padding: '8px 10px',
-                              fontSize: '12px',
-                              color: textColor,
-                              cursor: 'pointer',
-                              borderRadius: '6px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
+                              position: 'absolute',
+                              right: '16px',
+                              top: isNearBottom ? 'auto' : '100%',
+                              bottom: isNearBottom ? '32px' : 'auto',
+                              backgroundColor: dropdownBg,
+                              border: `1px solid ${borderColor}`,
+                              borderRadius: '10px',
+                              padding: '6px',
+                              minWidth: '185px',
+                              zIndex: 50,
+                              boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5)',
+                              textAlign: 'left',
                             }}
-                            onMouseOver={(e) =>
-                              (e.currentTarget.style.backgroundColor = isLightMode
-                                ? '#F3F4F6'
-                                : '#222226')
-                            }
-                            onMouseOut={(e) =>
-                              (e.currentTarget.style.backgroundColor = 'transparent')
-                            }
                           >
-                            <span>Mark as faulty</span>
-                            {/* Toggle Switch */}
+                            {/* Replace parts -> opens ReplacePartDrawer */}
                             <div
+                              onClick={() => handleOpenReplace(row)}
                               style={{
-                                width: '28px',
-                                height: '16px',
-                                borderRadius: '999px',
-                                backgroundColor: row.isFaulty ? yellowColor : isLightMode ? '#D1D5DB' : '#3F3F46',
-                                position: 'relative',
-                                transition: 'background-color 0.2s',
+                                padding: '8px 10px',
+                                fontSize: '12px',
+                                color: textColor,
+                                cursor: 'pointer',
+                                borderRadius: '6px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
                               }}
+                              onMouseOver={(e) =>
+                                (e.currentTarget.style.backgroundColor = isLightMode
+                                  ? '#F3F4F6'
+                                  : '#222226')
+                              }
+                              onMouseOut={(e) =>
+                                (e.currentTarget.style.backgroundColor = 'transparent')
+                              }
                             >
+                              <span>Replace parts</span>
+                            </div>
+
+                            {/* Mark as faulty with on/off switch */}
+                            <div
+                              onClick={() => handleToggleFaultyRow(row.id)}
+                              style={{
+                                padding: '8px 10px',
+                                fontSize: '12px',
+                                color: textColor,
+                                cursor: 'pointer',
+                                borderRadius: '6px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                              }}
+                              onMouseOver={(e) =>
+                                (e.currentTarget.style.backgroundColor = isLightMode
+                                  ? '#F3F4F6'
+                                  : '#222226')
+                              }
+                              onMouseOut={(e) =>
+                                (e.currentTarget.style.backgroundColor = 'transparent')
+                              }
+                            >
+                              <span>Mark as faulty</span>
+                              {/* Toggle Switch */}
                               <div
                                 style={{
-                                  width: '12px',
-                                  height: '12px',
-                                  borderRadius: '50%',
-                                  backgroundColor: row.isFaulty ? '#000000' : '#FFFFFF',
-                                  position: 'absolute',
-                                  top: '2px',
-                                  left: row.isFaulty ? '14px' : '2px',
-                                  transition: 'left 0.2s',
+                                  width: '28px',
+                                  height: '16px',
+                                  borderRadius: '999px',
+                                  backgroundColor: row.isFaulty ? yellowColor : isLightMode ? '#D1D5DB' : '#3F3F46',
+                                  position: 'relative',
+                                  transition: 'background-color 0.2s',
                                 }}
-                              />
+                              >
+                                <div
+                                  style={{
+                                    width: '12px',
+                                    height: '12px',
+                                    borderRadius: '50%',
+                                    backgroundColor: row.isFaulty ? '#000000' : '#FFFFFF',
+                                    position: 'absolute',
+                                    top: '2px',
+                                    left: row.isFaulty ? '14px' : '2px',
+                                    transition: 'left 0.2s',
+                                  }}
+                                />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
+
+        {/* Decoupled Pagination (Rule 1) */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            fontSize: '12px',
+            color: subtextColor,
+          }}
+        >
+          <span>1 - 100 of 5,000,045</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              aria-label="Previous page"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                color: subtextColor,
+                cursor: 'pointer',
+                padding: '4px 6px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next page"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                color: subtextColor,
+                cursor: 'pointer',
+                padding: '4px 6px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
 
       {/* RIGHT SIDEBAR: Activity History matching Image 4 */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '320px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          padding: '0 0 0 24px',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
-          flexShrink: 0,
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <div style={{ fontSize: '15px', fontWeight: 700, color: textColor }}>
@@ -576,7 +629,7 @@ export const AccessoryUnitDetailView: React.FC<AccessoryUnitDetailViewProps> = (
             </div>
           ))}
         </div>
-      </div>
+      </aside>
 
       {/* Replace Part Drawer (Reused from inventory boxes) */}
       <ReplacePartDrawer

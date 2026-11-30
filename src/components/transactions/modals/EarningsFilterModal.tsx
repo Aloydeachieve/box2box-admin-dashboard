@@ -181,15 +181,6 @@ export const EarningsFilterModal: React.FC<EarningsFilterModalProps> = ({
           </button>
         </div>
 
-        {/* Hairline Divider */}
-        <div
-          style={{
-            height: '1px',
-            backgroundColor: borderColor,
-            marginBottom: '16px',
-          }}
-        />
-
         {/* Tab Navigation */}
         <div
           style={{

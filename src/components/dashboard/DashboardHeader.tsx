@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Search,
   ChevronDown,
@@ -50,6 +51,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   actionItems,
   headerExtra,
 }) => {
+  const router = useRouter();
   const [selectedLocation, setSelectedLocation] = useState('Location');
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
@@ -163,7 +165,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 onMouseOver={(e) => (e.currentTarget.style.transform = 'translateY(-1px)')}
                 onMouseOut={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
               >
-                <span>Actions</span>
+                <span>{title === 'View report' ? 'Action' : 'Actions'}</span>
                 <Box2BoxPulsingBadge size={16} />
               </button>
 
@@ -219,7 +221,11 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                               width: '28px',
                               height: '16px',
                               borderRadius: '10px',
-                              backgroundColor: act.isToggled ? '#EF4444' : isLightMode ? '#E5E7EB' : '#3F3F46',
+                              backgroundColor: act.isToggled
+                                ? act.toggleColor || (act.label.toLowerCase().includes('auto') ? '#22C55E' : '#EF4444')
+                                : isLightMode
+                                ? '#E5E7EB'
+                                : '#3F3F46',
                               position: 'relative',
                               transition: 'background-color 0.2s',
                               flexShrink: 0,
@@ -327,9 +333,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
           {/* Action Icons from Screenshot 4: World, Video/Movie, Map, Brightness Controller */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {/* World / Globe Icon (yellow accent outline) */}
+            {/* World / Globe Icon (yellow accent outline) - Navigates to Service Countries */}
             <button
-              title="Global Network View"
+              onClick={() => router.push('/countries')}
+              title="Service Countries"
               style={{
                 width: '34px',
                 height: '34px',
@@ -347,9 +354,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               <Globe size={16} />
             </button>
 
-            {/* Video / Movie Icon */}
+            {/* Video / Movie Icon - Navigates to Manage Tutorials */}
             <button
-              title="Video Surveillance & Tutorials"
+              onClick={() => router.push('/tutorials')}
+              title="Manage Tutorials"
               style={{
                 width: '34px',
                 height: '34px',

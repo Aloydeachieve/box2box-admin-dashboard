@@ -266,9 +266,10 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
       style={{
         display: 'flex',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '30px',
       }}
       onClick={() => {
         if (activeActionRowId) setActiveActionRowId(null);
@@ -276,10 +277,17 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
     >
       {/* Left Main Content */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
-          paddingRight: '28px',
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
         }}
       >
         {/* Optional Breadcrumb Banner when in Location Units mode */}
@@ -612,10 +620,9 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
                 borderRadius: '14px',
                 border: `1px solid ${borderColor}`,
                 overflow: 'visible',
-                marginBottom: '20px',
               }}
             >
-              <div style={{ overflowX: 'auto' }}>
+              <div style={{ overflowX: 'visible' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead>
                     <tr
@@ -637,7 +644,7 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredLocations.map((row) => {
+                    {filteredLocations.map((row, index) => {
                       const statusColor =
                         row.status === 'Available'
                           ? '#10B981'
@@ -656,7 +663,7 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
                         <tr
                           key={row.id}
                           style={{
-                            borderBottom: `1px solid ${borderColor}`,
+                            borderBottom: index === filteredLocations.length - 1 ? 'none' : `1px solid ${borderColor}`,
                             fontSize: '13px',
                             color: textColor,
                           }}
@@ -725,54 +732,54 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
                   </tbody>
                 </table>
               </div>
+            </div>
 
-              {/* Pagination Footer (Inside table card) */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '12px 18px',
-                  borderTop: `1px solid ${borderColor}`,
-                  fontSize: '12px',
-                  color: subtextColor,
-                }}
-              >
-                <span>1 - 100 of 5,000,045</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <button
-                    type="button"
-                    aria-label="Previous page"
-                    style={{
-                      background: 'none',
-                      border: `1px solid ${borderColor}`,
-                      borderRadius: '6px',
-                      color: subtextColor,
-                      cursor: 'pointer',
-                      padding: '4px 6px',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next page"
-                    style={{
-                      background: 'none',
-                      border: `1px solid ${borderColor}`,
-                      borderRadius: '6px',
-                      color: subtextColor,
-                      cursor: 'pointer',
-                      padding: '4px 6px',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
+            {/* Decoupled Pagination (Rule 1) */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                marginTop: '14px',
+                fontSize: '12px',
+                color: subtextColor,
+                marginBottom: '20px',
+              }}
+            >
+              <span>1 - 100 of 5,000,045</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <button
+                  type="button"
+                  aria-label="Previous page"
+                  style={{
+                    background: 'none',
+                    border: `1px solid ${borderColor}`,
+                    borderRadius: '6px',
+                    color: subtextColor,
+                    cursor: 'pointer',
+                    padding: '4px 6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next page"
+                  style={{
+                    background: 'none',
+                    border: `1px solid ${borderColor}`,
+                    borderRadius: '6px',
+                    color: subtextColor,
+                    cursor: 'pointer',
+                    padding: '4px 6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <ChevronRight size={14} />
+                </button>
               </div>
             </div>
           </>
@@ -925,7 +932,7 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
                         <tr
                           key={row.id}
                           style={{
-                            borderBottom: `1px solid ${borderColor}`,
+                            borderBottom: index === filteredUnits.length - 1 ? 'none' : `1px solid ${borderColor}`,
                             fontSize: '13px',
                             color: textColor,
                           }}
@@ -1031,8 +1038,9 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
                                 onClick={(e) => e.stopPropagation()}
                                 style={{
                                   position: 'absolute',
-                                  ...(isNearBottom ? { bottom: '100%', marginBottom: '4px' } : { top: '100%', marginTop: '4px' }),
                                   right: '18px',
+                                  top: isNearBottom ? 'auto' : '100%',
+                                  bottom: isNearBottom ? '32px' : 'auto',
                                   backgroundColor: dropdownBg,
                                   border: `1px solid ${borderColor}`,
                                   borderRadius: '10px',
@@ -1226,54 +1234,54 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
                   </tbody>
                 </table>
               </div>
+            </div>
 
-              {/* Pagination Footer (Inside table card) */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '12px 18px',
-                  borderTop: `1px solid ${borderColor}`,
-                  fontSize: '12px',
-                  color: subtextColor,
-                }}
-              >
-                <span>1 - 100 of 5,000,045</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <button
-                    type="button"
-                    aria-label="Previous page"
-                    style={{
-                      background: 'none',
-                      border: `1px solid ${borderColor}`,
-                      borderRadius: '6px',
-                      color: subtextColor,
-                      cursor: 'pointer',
-                      padding: '4px 6px',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <ChevronLeft size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next page"
-                    style={{
-                      background: 'none',
-                      border: `1px solid ${borderColor}`,
-                      borderRadius: '6px',
-                      color: subtextColor,
-                      cursor: 'pointer',
-                      padding: '4px 6px',
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
+            {/* Decoupled Pagination (Rule 1) */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                marginTop: '14px',
+                fontSize: '12px',
+                color: subtextColor,
+                marginBottom: '20px',
+              }}
+            >
+              <span>1 - 100 of 5,000,045</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <button
+                  type="button"
+                  aria-label="Previous page"
+                  style={{
+                    background: 'none',
+                    border: `1px solid ${borderColor}`,
+                    borderRadius: '6px',
+                    color: subtextColor,
+                    cursor: 'pointer',
+                    padding: '4px 6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next page"
+                  style={{
+                    background: 'none',
+                    border: `1px solid ${borderColor}`,
+                    borderRadius: '6px',
+                    color: subtextColor,
+                    cursor: 'pointer',
+                    padding: '4px 6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <ChevronRight size={14} />
+                </button>
               </div>
             </div>
           </>
@@ -1281,15 +1289,20 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
       </div>
 
       {/* Right-Hand Sidebar: Activity History matching Image 5 (Overview) / Model history */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '320px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          padding: '0 0 0 24px',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '24px',
-          flexShrink: 0,
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <div style={{ fontSize: '15px', fontWeight: 700, color: textColor }}>
@@ -1325,7 +1338,7 @@ export const InventoryBoxModelDetailView: React.FC<InventoryBoxModelDetailViewPr
             </div>
           ))}
         </div>
-      </div>
+      </aside>
 
       {/* Filter Modal (Status & Location tabs matching Image 5) */}
       <InventoryModelStockFilterModal

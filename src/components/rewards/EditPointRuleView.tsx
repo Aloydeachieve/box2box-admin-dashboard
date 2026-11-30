@@ -73,20 +73,24 @@ export const EditPointRuleView: React.FC<EditPointRuleViewProps> = ({ ruleId }) 
     <div
       style={{
         display: 'flex',
-        gap: '24px',
         width: '100%',
-        alignItems: 'flex-start',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '60px',
       }}
     >
       {/* LEFT COLUMN: THE 5 SECTION CARDS */}
       <form
         onSubmit={handleUpdateRule}
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
@@ -469,17 +473,20 @@ export const EditPointRuleView: React.FC<EditPointRuleViewProps> = ({ ruleId }) 
       </form>
 
       {/* RIGHT COLUMN: Rule summary with text "Earned after making 1 deposit" matching Figma Image 3 */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '260px',
           flexShrink: 0,
-          paddingTop: '6px',
-          paddingLeft: '24px',
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          alignSelf: 'stretch',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <span
@@ -501,7 +508,7 @@ export const EditPointRuleView: React.FC<EditPointRuleViewProps> = ({ ruleId }) 
         >
           Earned after making <span style={{ color: '#22C55E' }}>1</span> deposit
         </span>
-      </div>
+      </aside>
 
       {/* Modals for the Form */}
       <SelectAppModal

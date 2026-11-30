@@ -323,10 +323,7 @@ export const OrdersView: React.FC = () => {
           backgroundColor: cardBg,
           borderRadius: '16px',
           border: `1px solid ${borderColor}`,
-          padding: '20px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
+          overflow: 'visible',
           boxShadow: isLightMode ? '0 4px 12px rgba(0, 0, 0, 0.04)' : 'none',
         }}
       >
@@ -360,7 +357,7 @@ export const OrdersView: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredOrders.map((o) => {
+              {filteredOrders.map((o, index) => {
                 const payStyle = getPaymentStatusStyle(o.paymentStatus);
                 const fulStyle = getFulfillmentStatusStyle(o.fulfillmentStatus);
 
@@ -368,7 +365,7 @@ export const OrdersView: React.FC = () => {
                   <tr
                     key={o.id}
                     style={{
-                      borderBottom: `1px solid ${borderColor}`,
+                      borderBottom: index === filteredOrders.length - 1 ? 'none' : `1px solid ${borderColor}`,
                       transition: 'background-color 0.15s ease',
                     }}
                     onMouseOver={(e) =>
@@ -501,56 +498,53 @@ export const OrdersView: React.FC = () => {
             </tbody>
           </table>
         </div>
+      </div>
 
-        {/* Pagination matching Figma */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingTop: '8px',
-            fontSize: '12px',
-            color: subtextColor,
-          }}
-        >
-          <span>1 - 100 of 5,000,045</span>
+      {/* Decoupled Pagination (Rule 1) */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          fontSize: '12px',
+          color: subtextColor,
+        }}
+      >
+        <span>1 - 100 of 5,000,045</span>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <button
-              type="button"
-              style={{
-                width: '26px',
-                height: '26px',
-                borderRadius: '6px',
-                border: `1px solid ${borderColor}`,
-                backgroundColor: 'transparent',
-                color: subtextColor,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <button
-              type="button"
-              style={{
-                width: '26px',
-                height: '26px',
-                borderRadius: '6px',
-                border: `1px solid ${borderColor}`,
-                backgroundColor: 'transparent',
-                color: subtextColor,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <ChevronRight size={14} />
-            </button>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <button
+            type="button"
+            aria-label="Previous page"
+            style={{
+              background: 'none',
+              border: `1px solid ${borderColor}`,
+              borderRadius: '6px',
+              color: subtextColor,
+              cursor: 'pointer',
+              padding: '4px 6px',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <ChevronLeft size={14} />
+          </button>
+          <button
+            type="button"
+            aria-label="Next page"
+            style={{
+              background: 'none',
+              border: `1px solid ${borderColor}`,
+              borderRadius: '6px',
+              color: subtextColor,
+              cursor: 'pointer',
+              padding: '4px 6px',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <ChevronRight size={14} />
+          </button>
         </div>
       </div>
 

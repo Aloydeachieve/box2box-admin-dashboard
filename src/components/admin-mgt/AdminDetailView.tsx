@@ -40,29 +40,31 @@ export const AdminDetailView: React.FC<AdminDetailViewProps> = ({ adminId = 'adm
     <div
       style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '24px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '80px',
       }}
       onClick={() => {
         setIsSummaryDropdownOpen(false);
         setIsActivityDropdownOpen(false);
       }}
     >
-      {/* 2-Column Main Layout: Left Main Column (Profile + Summary + Activity) & Right Column (Session Log) */}
+      {/* Main Middle Column: Scrollable on its own, scrollbar at separating line */}
       <div
+        className="custom-scrollbar"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 340px',
-          gap: '28px',
-          alignItems: 'start',
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '24px',
         }}
       >
-        {/* Left Column: Admin Profile + Summary + Activity History */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
           {/* 1. Admin Profile Card (Figma Image 4) */}
           <div
             style={{
@@ -531,29 +533,34 @@ export const AdminDetailView: React.FC<AdminDetailViewProps> = ({ adminId = 'adm
               </div>
             </div>
           </div>
-        </div>
+      </div>
 
-        {/* Right Column: Session Log (Figma Image 4: Separated by thin vertical 1px border line) */}
-        <div
+      {/* Right Column: Session Log (Rule 11 Split Layout) */}
+      <aside
+        className="custom-scrollbar hide-on-mobile"
+        style={{
+          width: '340px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '22px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
+        }}
+      >
+        <h2
           style={{
-            borderLeft: `1px solid ${borderColor}`,
-            paddingLeft: '24px',
-            alignSelf: 'stretch',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '22px',
+            fontSize: '15px',
+            fontWeight: 700,
+            color: textColor,
+            margin: 0,
           }}
         >
-          <h2
-            style={{
-              fontSize: '15px',
-              fontWeight: 700,
-              color: textColor,
-              margin: 0,
-            }}
-          >
-            Session log
-          </h2>
+          Session log
+        </h2>
 
           {/* Group 1: June 03, 2025 */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -668,8 +675,7 @@ export const AdminDetailView: React.FC<AdminDetailViewProps> = ({ adminId = 'adm
               </div>
             </div>
           </div>
-        </div>
+        </aside>
       </div>
-    </div>
   );
 };

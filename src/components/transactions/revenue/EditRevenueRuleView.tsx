@@ -577,7 +577,7 @@ export const EditRevenueRuleView: React.FC<EditRevenueRuleViewProps> = ({ ruleId
             }}
           >
             <span>Update rule</span>
-            {isValid && <Box2BoxPulsingBadge size={14} inverted={false} />}
+            <Box2BoxPulsingBadge size={14} inverted={false} />
           </button>
         </div>
       </form>

@@ -1,0 +1,54 @@
+<svg width="400" height="240" viewBox="0 0 400 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Wall/Shadow -->
+  <rect width="400" height="240" fill="#18181B" rx="8"/>
+  
+  <!-- Outer Cabinet Frame (Wood Texture/Tone) -->
+  <rect x="60" y="24" width="280" height="192" fill="#3F2E23" rx="4"/>
+  <rect x="68" y="32" width="264" height="176" fill="#1C1410"/>
+  
+  <!-- Cabinet Interior -->
+  <rect x="74" y="38" width="252" height="164" fill="#2A1E17"/>
+  <!-- Interior Back Wall -->
+  <rect x="88" y="48" width="224" height="144" fill="#201712"/>
+  
+  <!-- Middle Shelf Divider -->
+  <rect x="74" y="116" width="252" height="10" fill="#4A372A"/>
+  
+  <!-- Parcel Box on Lower Shelf -->
+  <g transform="translate(160, 140)">
+    <!-- Main Box Body -->
+    <polygon points="10,25 70,25 70,68 10,68" fill="#B08953"/>
+    <!-- Top Flaps (isometric perspective) -->
+    <polygon points="10,25 28,10 88,10 70,25" fill="#C99E66"/>
+    <polygon points="70,25 88,10 88,53 70,68" fill="#8F6B3C"/>
+    <!-- Tape strip -->
+    <polygon points="36,18 44,18 44,68 36,68" fill="#855B2E" opacity="0.6"/>
+    <!-- Barcode/Label -->
+    <rect x="18" y="38" width="18" height="12" fill="#EDE0D4" rx="1"/>
+    <line x1="21" y1="41" x2="33" y2="41" stroke="#2B1D12" stroke-width="1.5"/>
+    <line x1="21" y1="44" x2="30" y2="44" stroke="#2B1D12" stroke-width="1.5"/>
+    <line x1="21" y1="47" x2="32" y2="47" stroke="#2B1D12" stroke-width="1.5"/>
+  </g>
+  
+  <!-- Left Opened Door (swung outward perspective) -->
+  <polygon points="68,32 16,14 16,218 68,208" fill="#523D2E"/>
+  <polygon points="68,32 60,34 60,206 68,208" fill="#3B2A1E"/>
+  <!-- Left Door Handle -->
+  <rect x="36" y="110" width="4" height="24" rx="2" fill="#D4AF37"/>
+  
+  <!-- Right Opened Door (swung outward perspective) -->
+  <polygon points="332,32 384,14 384,218 332,208" fill="#523D2E"/>
+  <polygon points="332,32 340,34 340,206 332,208" fill="#3B2A1E"/>
+  <!-- Right Door Handle -->
+  <rect x="360" y="110" width="4" height="24" rx="2" fill="#D4AF37"/>
+  
+  <!-- Soft Lighting / Vignette -->
+  <rect x="88" y="48" width="224" height="144" fill="url(#cabinetGlow)" opacity="0.15"/>
+  
+  <defs>
+    <radialGradient id="cabinetGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

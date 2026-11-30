@@ -245,11 +245,11 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
     <div
       style={{
         display: 'flex',
-        gap: '24px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '40px',
       }}
       onClick={() => {
         if (activeActionRowId) setActiveActionRowId(null);
@@ -257,13 +257,17 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
     >
       {/* LEFT MAIN CONTENT COLUMN */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
-          paddingRight: '20px',
         }}
       >
         {/* ======================================================== */}
@@ -602,10 +606,6 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
             backgroundColor: cardBg,
             borderRadius: '16px',
             border: `1px solid ${borderColor}`,
-            padding: '20px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
             overflow: 'visible',
           }}
         >
@@ -613,7 +613,7 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
               /* ======================================================== */
               /* TABLE 1: STOCK BY LOCATION (Matching Image 1)            */
               /* ======================================================== */
-              <div style={{ overflowX: 'auto' }}>
+              <div style={{ overflowX: 'auto', overflowY: 'visible' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead>
                     <tr
@@ -633,11 +633,11 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredLocations.map((row) => (
+                    {filteredLocations.map((row, index) => (
                       <tr
                         key={row.id}
                         style={{
-                          borderBottom: `1px solid ${borderColor}`,
+                          borderBottom: index === filteredLocations.length - 1 ? 'none' : `1px solid ${borderColor}`,
                           fontSize: '13px',
                           transition: 'background-color 0.15s ease',
                         }}
@@ -720,7 +720,7 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
               /* ======================================================== */
               /* TABLE 2: UNITS IN LOCATION (Matching Image 2)            */
               /* ======================================================== */
-              <div style={{ overflowX: 'auto' }}>
+              <div style={{ overflowX: 'auto', overflowY: 'visible' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead>
                     <tr
@@ -743,11 +743,14 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredUnits.map((row) => (
+                    {filteredUnits.map((row, index) => {
+                      const isNearBottom = index >= filteredUnits.length - 2;
+
+                      return (
                       <tr
                         key={row.id}
                         style={{
-                          borderBottom: `1px solid ${borderColor}`,
+                          borderBottom: index === filteredUnits.length - 1 ? 'none' : `1px solid ${borderColor}`,
                           fontSize: '13px',
                           transition: 'background-color 0.15s ease',
                         }}
@@ -850,7 +853,8 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
                               style={{
                                 position: 'absolute',
                                 right: '14px',
-                                top: '100%',
+                                top: isNearBottom ? 'auto' : '100%',
+                                bottom: isNearBottom ? '32px' : 'auto',
                                 backgroundColor: isLightMode ? '#FFFFFF' : '#18181B',
                                 border: `1px solid ${borderColor}`,
                                 borderRadius: '10px',
@@ -999,73 +1003,78 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
                           )}
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             )}
-          </div>
-
-          {/* Pagination Row */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingTop: '14px',
-              borderTop: `1px solid ${borderColor}`,
-              fontSize: '12px',
-              color: subtextColor,
-            }}
-          >
-            <div>1 - 100 of 5,000,045</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                aria-label="Previous page"
-                style={{
-                  background: 'none',
-                  border: `1px solid ${borderColor}`,
-                  borderRadius: '6px',
-                  color: subtextColor,
-                  cursor: 'pointer',
-                  padding: '4px 6px',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <ChevronLeft size={14} />
-              </button>
-              <button
-                type="button"
-                aria-label="Next page"
-                style={{
-                  background: 'none',
-                  border: `1px solid ${borderColor}`,
-                  borderRadius: '6px',
-                  color: subtextColor,
-                  cursor: 'pointer',
-                  padding: '4px 6px',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <ChevronRight size={14} />
-              </button>
-            </div>
-          </div>
         </div>
 
+        {/* Decoupled Pagination Row (Rule 1: Sitting cleanly on page background with adjacent chevrons) */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            marginTop: '14px',
+            fontSize: '12px',
+            color: subtextColor,
+          }}
+        >
+          <div>1 - 100 of 5,000,045</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <button
+              type="button"
+              aria-label="Previous page"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                color: subtextColor,
+                cursor: 'pointer',
+                padding: '4px 6px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next page"
+              style={{
+                background: 'none',
+                border: `1px solid ${borderColor}`,
+                borderRadius: '6px',
+                color: subtextColor,
+                cursor: 'pointer',
+                padding: '4px 6px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* RIGHT SIDEBAR: ACTIVITY HISTORY (Matching Image 1 & Image 2) */}
-      <div
+      <aside
+        className="custom-scrollbar hide-on-mobile"
         style={{
           width: '280px',
           flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
           borderLeft: `1px solid ${borderColor}`,
-          paddingLeft: '20px',
+          padding: '20px 24px 80px 24px',
+          boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
           gap: '20px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
         }}
       >
         <div style={{ fontSize: '15px', fontWeight: 700, color: textColor }}>
@@ -1100,7 +1109,7 @@ export const PartDetailView: React.FC<PartDetailViewProps> = ({ partId }) => {
             </div>
           ))}
         </div>
-      </div>
+      </aside>
 
       {/* OVERVIEW FILTER MODAL (IMAGE 1) */}
       <PartOverviewFilterModal

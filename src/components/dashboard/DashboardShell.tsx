@@ -16,7 +16,17 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { headerActions, isLightMode, setIsLightMode, customBack, onFundWalletClick } = useAdmin();
+  const {
+    headerActions,
+    isLightMode,
+    setIsLightMode,
+    customBack,
+    onFundWalletClick,
+    isFundWalletActive,
+    fundWalletLabel,
+    onResolveAlertClick,
+    isAlertResolved,
+  } = useAdmin();
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -50,8 +60,14 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
     if (pathname.startsWith('/admin-mgt') || pathname.startsWith('/dashboard/admin-mgt')) return 'admin_mgt';
     if (pathname.startsWith('/admin-registration') || pathname.startsWith('/dashboard/admin-registration')) return 'admin_regt';
     if (pathname.startsWith('/transactions') || pathname.startsWith('/dashboard/transactions')) return 'transactions';
-    if (pathname.startsWith('/support') || pathname.startsWith('/dashboard/support')) return 'support';
-    if (pathname.startsWith('/fraud-alert') || pathname.startsWith('/dashboard/fraud-alert')) return 'fraud_alert';
+    if (pathname.startsWith('/support') || pathname.startsWith('/dashboard/support')) {
+      if (pathname.includes('/email')) return 'support_email';
+      return 'support_reports';
+    }
+    if (pathname.startsWith('/fraud-alert') || pathname.startsWith('/dashboard/fraud-alert')) {
+      if (pathname.includes('/configuration')) return 'fraud_config';
+      return 'fraud_log';
+    }
     if (pathname.startsWith('/account') || pathname.startsWith('/dashboard/account')) return 'account';
     return 'dashboard';
   };
@@ -102,7 +118,7 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
 
   // Derive header title
   const getHeaderTitle = () => {
-    if (pathname.includes('/report/')) return 'View report';
+    if (isSupportReportDetailPage || pathname.includes('/report/')) return 'View report';
     if (pathname.includes('/box-management/') || pathname.includes('/dashboard/box-management/')) return 'Box details';
     if (pathname === '/box-management' || pathname === '/dashboard/box-management') return 'Box management';
     if (pathname === '/inventory/boxes/new') return 'New box model';
@@ -152,9 +168,21 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
     if (pathname.startsWith('/transactions/revenue-configuration/subscriptions/')) return 'Subscription details';
     if (pathname === '/transactions/revenue-configuration/activity') return 'Activity history';
     if (pathname.startsWith('/transactions/revenue-configuration')) return 'Revenue configuration';
+    if (pathname.startsWith('/transactions/subscriptions/')) return 'Subscription details';
     if (pathname.startsWith('/transactions/bookings/')) return 'Booking details';
-    if (pathname.startsWith('/transactions/') && !pathname.startsWith('/transactions/revenue-configuration') && !pathname.startsWith('/transactions/bookings')) return 'Transaction details';
+    if (pathname.startsWith('/transactions/') && !pathname.startsWith('/transactions/revenue-configuration') && !pathname.startsWith('/transactions/bookings') && !pathname.startsWith('/transactions/subscriptions')) return 'Transaction details';
     if (pathname.startsWith('/transactions')) return 'Transactions';
+    if (isAlertDetailPage) return 'Alert detail';
+    if (pathname === '/fraud-alert/configuration/new') return 'New Trigger';
+    if (pathname === '/fraud-alert/configuration/edit' || (pathname.startsWith('/fraud-alert/configuration/') && pathname.endsWith('/edit'))) return 'Edit Trigger';
+    if (pathname.startsWith('/fraud-alert/configuration')) return 'Fraud Alert Configuration';
+    if (pathname.startsWith('/fraud-alert')) return 'Fraud Log';
+    if (pathname === '/account' || pathname.startsWith('/account')) return 'Account';
+    if (pathname === '/countries' || pathname.startsWith('/countries')) return 'Service countries';
+    if (pathname === '/tutorials/new') return 'Upload video';
+    if (pathname.startsWith('/tutorials/') && pathname.endsWith('/edit')) return 'Edit video';
+    if (pathname === '/tutorials' || pathname.startsWith('/tutorials')) return 'Manage tutorials';
+    if (pathname.startsWith('/support')) return 'Support';
     if (pathname.startsWith('/orders/')) return 'Order details';
     if (pathname === '/orders') return 'Orders';
     if (pathname.includes('/activity/') && pathname.split('/activity/')[1]) return 'Booking details';
@@ -193,7 +221,12 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
   const isBookingDetailPage =
     pathname.startsWith('/transactions/bookings/') ||
     (pathname.includes('/activity/') && !!pathname.split('/activity/')[1]);
-  const isTransactionDetailPage = pathname.startsWith('/transactions/') && !pathname.startsWith('/transactions/revenue-configuration') && !pathname.startsWith('/transactions/bookings');
+  const isSubscriptionUserDetailPage = pathname.startsWith('/transactions/subscriptions');
+  const isTransactionDetailPage =
+    pathname.startsWith('/transactions/') &&
+    !pathname.startsWith('/transactions/revenue-configuration') &&
+    !pathname.startsWith('/transactions/bookings') &&
+    !pathname.startsWith('/transactions/subscriptions');
   const isRevenueConfigActivityPage = pathname === '/transactions/revenue-configuration/activity';
   const isRevenueConfigPage = pathname.startsWith('/transactions/revenue-configuration');
   const isTransactionsPage = pathname.startsWith('/transactions');
@@ -205,7 +238,70 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
   const isInventoryUnitDetailPage = pathname.includes('/inventory/boxes/') && pathname.includes('/unit/');
   const isInventoryDetailPage = isInventoryModelDetailPage || isInventoryUnitDetailPage;
 
+  const isSupportReportDetailPage =
+    pathname.startsWith('/support/reports/') ||
+    pathname.startsWith('/support/report/');
+
+  const isNewTriggerPage = pathname === '/fraud-alert/configuration/new';
+  const isEditTriggerPage =
+    pathname === '/fraud-alert/configuration/edit' ||
+    (pathname.startsWith('/fraud-alert/configuration/') && pathname.endsWith('/edit'));
+  const isFraudConfigurationPage =
+    pathname === '/fraud-alert/configuration' || pathname === '/dashboard/fraud-alert/configuration';
+
+  const isRevenueConfigMainPage =
+    pathname === '/transactions/revenue-configuration' ||
+    pathname === '/dashboard/transactions/revenue-configuration';
+
+  const isAlertDetailPage =
+    pathname.startsWith('/fraud-alert/') &&
+    !pathname.startsWith('/fraud-alert/configuration');
+
+  const isInventoryLogPage =
+    pathname === '/inventory/log' || pathname === '/dashboard/inventory/log';
+  const isPointUsagePage =
+    pathname === '/rewards/point-usage' || pathname === '/dashboard/rewards/point-usage';
+  const isAccountPage =
+    pathname === '/account' || pathname.startsWith('/account') || pathname.startsWith('/dashboard/account');
+  const isUploadTutorialPage = pathname === '/tutorials/new';
+  const isEditTutorialPage = pathname.startsWith('/tutorials/') && pathname.endsWith('/edit');
+
+  const isSplitLayoutPage =
+    isBookingDetailPage ||
+    isTransactionDetailPage ||
+    isUserProfilePage ||
+    isSubscriptionUserDetailPage ||
+    isRevenueRuleDetailPage ||
+    isPromotionDetailPage ||
+    isSubscriptionDetailPage ||
+    isRevenueConfigMainPage ||
+    isBoxDetailsPage ||
+    isViewReportPage ||
+    isAdminDetailPage ||
+    isSupportReportDetailPage ||
+    isAlertDetailPage ||
+    isFraudConfigurationPage ||
+    isInventoryDetailPage ||
+    isInventoryAccessoryDetailPage ||
+    isInventoryCategoryDetailPage ||
+    isInventoryPartDetailPage ||
+    isInventoryPartUnitDetailPage ||
+    isInventoryPartCategoryDetailPage ||
+    isInventoryPartSupplierDetailPage ||
+    isInventoryLogPage ||
+    isOrderDetailPage ||
+    isPointRuleDetailPage ||
+    isBadgeDetailPage ||
+    isCreateBadgePage ||
+    isCreatePointRulePage ||
+    isEditPointRulePage ||
+    isEditBadgePage ||
+    isPointUsagePage ||
+    isAccountPage;
+
   const showBack =
+    isUploadTutorialPage ||
+    isEditTutorialPage ||
     isNewAdminPage ||
     isEditAdminPage ||
     isBranchNewPage ||
@@ -224,6 +320,7 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
     isRevenueConfigPage ||
     isActivityPage ||
     isBookingDetailPage ||
+    isSubscriptionUserDetailPage ||
     isTransactionDetailPage ||
     isInventoryDetailPage ||
     isInventoryNewModelPage ||
@@ -241,22 +338,29 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
     isInventoryPartDetailPage ||
     isInventoryPartUpdateStockPage ||
     isInventoryPartEditStockPage ||
-    isInventoryPartUnitDetailPage;
+    isInventoryPartUnitDetailPage ||
+    isSupportReportDetailPage ||
+    isAlertDetailPage ||
+    isNewTriggerPage ||
+    isEditTriggerPage;
 
   const showAction =
     (isViewReportPage ||
+      isSupportReportDetailPage ||
       isBoxDetailsPage ||
       isUserProfilePage ||
       isAdminDetailPage ||
       isRevenueRuleDetailPage ||
       isPromotionDetailPage ||
       isSubscriptionDetailPage ||
+      isSubscriptionUserDetailPage ||
       isInventoryDetailPage ||
       isInventoryAccessoryDetailPage ||
       isInventoryPartDetailPage ||
       isInventoryPartUnitDetailPage ||
       isPointRuleDetailPage ||
       isBadgeDetailPage) &&
+    !isAlertDetailPage &&
     !isRevenueRuleNewPage &&
     !isRevenueRuleEditPage &&
     !isPromotionNewPage &&
@@ -285,6 +389,18 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
   const handleBack = () => {
     if (customBack) {
       customBack();
+      return;
+    }
+    if (isUploadTutorialPage || isEditTutorialPage) {
+      router.push('/tutorials');
+      return;
+    }
+    if (isAlertDetailPage) {
+      router.push('/fraud-alert');
+      return;
+    }
+    if (isNewTriggerPage || isEditTriggerPage) {
+      router.push('/fraud-alert/configuration');
       return;
     }
     if (isEditPointRulePage) {
@@ -376,6 +492,9 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
     ) {
       router.push('/transactions/revenue-configuration');
       return;
+    } else if (isSubscriptionUserDetailPage) {
+      router.push('/transactions');
+      return;
     } else if (isBookingDetailPage || isTransactionDetailPage) {
       router.push('/transactions');
       return;
@@ -442,6 +561,29 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
         break;
       case 'transactions':
         router.push('/transactions');
+        break;
+      case 'support':
+      case 'support_reports':
+        router.push('/support');
+        break;
+      case 'support_email':
+        router.push('/support/email');
+        break;
+      case 'fraud_alert':
+      case 'fraud_log':
+        router.push('/fraud-alert');
+        break;
+      case 'fraud_config':
+        router.push('/fraud-alert/configuration');
+        break;
+      case 'account':
+        router.push('/account');
+        break;
+      case 'countries':
+        router.push('/countries');
+        break;
+      case 'tutorials':
+        router.push('/tutorials');
         break;
       default:
         router.push('/dashboard');
@@ -541,23 +683,61 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
             ) : isTransactionDetailPage ? (
               <button
                 type="button"
-                onClick={() => onFundWalletClick?.()}
+                onClick={() => {
+                  if (isFundWalletActive) {
+                    onFundWalletClick?.();
+                  }
+                }}
                 style={{
-                  backgroundColor: isLightMode ? '#FEF3C7' : '#2A2614',
-                  color: isLightMode ? '#92400E' : '#F5C842',
+                  background: isFundWalletActive
+                    ? 'linear-gradient(91.38deg, #F7DF1E 27.12%, #C6B218 68.33%)'
+                    : '#352F17',
+                  color: isFundWalletActive ? '#000000' : '#736B42',
                   fontWeight: 700,
                   fontSize: '12.5px',
-                  border: isLightMode ? '1px solid #FDE68A' : '1px solid rgba(245, 200, 66, 0.25)',
+                  border: 'none',
                   borderRadius: '8px',
                   padding: '7px 16px',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  cursor: 'pointer',
+                  cursor: isFundWalletActive ? 'pointer' : 'not-allowed',
+                  boxShadow: isFundWalletActive
+                    ? '0 2px 8px rgba(245, 200, 66, 0.25)'
+                    : 'none',
                   transition: 'opacity 0.15s ease',
                 }}
               >
-                <span>Fund wallet</span>
+                <span>{fundWalletLabel || (searchParams.get('type') === 'subscription' ? 'Refund' : 'Fund wallet')}</span>
+                <Box2BoxPulsingBadge size={14} inverted={false} />
+              </button>
+            ) : isAlertDetailPage ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isAlertResolved) {
+                    onResolveAlertClick?.();
+                  }
+                }}
+                style={{
+                  backgroundColor: isAlertResolved ? '#352F17' : '#F5C842',
+                  color: isAlertResolved ? '#736B42' : '#000000',
+                  fontWeight: 700,
+                  fontSize: '12.5px',
+                  border: 'none',
+                  borderRadius: '8px',
+                  padding: '7px 16px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  cursor: isAlertResolved ? 'not-allowed' : 'pointer',
+                  boxShadow: isAlertResolved
+                    ? 'none'
+                    : '0 2px 8px rgba(245, 200, 66, 0.25)',
+                  transition: 'opacity 0.15s ease',
+                }}
+              >
+                <span>Mark as resolved</span>
                 <Box2BoxPulsingBadge size={14} inverted={false} />
               </button>
             ) : undefined
@@ -578,11 +758,11 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
             style={{
               flex: 1,
               minWidth: 0,
-              padding: '20px 24px 0px 24px',
-              overflowY: 'auto',
+              padding: isSplitLayoutPage ? '0px' : '20px 24px 0px 24px',
+              overflowY: isSplitLayoutPage ? 'hidden' : 'auto',
               display: 'flex',
               flexDirection: 'column',
-              gap: '20px',
+              gap: isSplitLayoutPage ? '0px' : '20px',
               height: '100%',
               boxSizing: 'border-box',
             }}
@@ -590,16 +770,18 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
             {children}
 
             {/* Guaranteed visible bottom breathing room so cards/tables NEVER touch the bottom edge of screen! */}
-            <div
-              style={{
-                height: '72px',
-                minHeight: '72px',
-                width: '100%',
-                flexShrink: 0,
-                pointerEvents: 'none',
-              }}
-              aria-hidden="true"
-            />
+            {!isSplitLayoutPage && !isActivityPage && (
+              <div
+                style={{
+                  height: '72px',
+                  minHeight: '72px',
+                  width: '100%',
+                  flexShrink: 0,
+                  pointerEvents: 'none',
+                }}
+                aria-hidden="true"
+              />
+            )}
           </main>
 
           {/* 3. Right Sidebar: only rendered on /dashboard overview */}
@@ -678,6 +860,22 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
           z-index: 50;
           display: block !important;
           animation: slideInRight 0.2s ease-out;
+        }
+
+        /* Elegant thin scrollbar matching Dashboard overview */
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 5px;
+          height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.12);
+          border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.22);
         }
 
         @keyframes slideInLeft {

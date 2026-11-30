@@ -538,7 +538,7 @@ export const CreateSubscriptionPlanView: React.FC = () => {
             }}
           >
             <span>Create plan</span>
-            {isValid && <Box2BoxPulsingBadge size={14} inverted={false} />}
+            <Box2BoxPulsingBadge size={14} inverted={false} />
           </button>
         </div>
       </form>

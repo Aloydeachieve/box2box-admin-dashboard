@@ -139,25 +139,27 @@ export const SubscriptionPlanDetailView: React.FC<SubscriptionPlanDetailViewProp
     <div
       style={{
         display: 'flex',
-        flexDirection: 'column',
-        gap: '24px',
         width: '100%',
+        height: '100%',
+        overflow: 'hidden',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
-        paddingBottom: '80px',
       }}
     >
-      {/* 2-Column Layout */}
+      {/* Main Middle Column: Scrollable on its own, scrollbar at separating line */}
       <div
+        className="custom-scrollbar"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) 280px',
-          gap: '32px',
-          alignItems: 'stretch',
+          flex: 1,
+          minWidth: 0,
+          height: '100%',
+          overflowY: 'auto',
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
         }}
       >
-        {/* Main Left Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Top Overview Container */}
           <div
             style={{
@@ -346,16 +348,16 @@ export const SubscriptionPlanDetailView: React.FC<SubscriptionPlanDetailViewProp
             ))}
           </div>
 
-          {/* Table Container Card (Rule 1: Only contains rows & batch actions) */}
+          {/* Table Container Card (Rule 1: Only holds rows & batch bars) */}
           <div
             style={{
               border: `1px solid ${borderColor}`,
-              borderRadius: '12px',
-              overflow: 'hidden',
+              borderRadius: '16px',
+              overflow: 'visible',
               backgroundColor: 'transparent',
             }}
           >
-            <div style={{ overflowX: 'auto', width: '100%' }}>
+            <div style={{ overflow: 'visible', width: '100%' }}>
               <table
                 style={{
                   width: '100%',
@@ -435,65 +437,70 @@ export const SubscriptionPlanDetailView: React.FC<SubscriptionPlanDetailViewProp
                 </tbody>
               </table>
             </div>
+          </div>
 
-            {/* Pagination Controls */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '12px 20px',
-                borderTop: `1px solid ${borderColor}`,
-                fontSize: '12px',
-                color: subtextColor,
-              }}
-            >
-              <span>1 - 100 of 5,000,045</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button
-                  type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: subtextColor,
-                    cursor: 'pointer',
-                    padding: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <ChevronLeft size={16} />
-                </button>
-                <button
-                  type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: textColor,
-                    cursor: 'pointer',
-                    padding: '4px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  <ChevronRight size={16} />
-                </button>
-              </div>
+          {/* Decoupled Pagination Section (Rule 1: directly on page background with adjacent chevrons) */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-start',
+              gap: '12px',
+              fontSize: '12px',
+              color: subtextColor,
+              marginTop: '4px',
+            }}
+          >
+            <span>1 - 100 of 5,000,045</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <button
+                type="button"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: subtextColor,
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: textColor,
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                <ChevronRight size={16} />
+              </button>
             </div>
           </div>
-        </div>
+      </div>
 
-        {/* Right Sidebar: Continuous Vertical Line & Activity History Feed */}
-        <aside
-          style={{
-            borderLeft: `1px solid ${borderColor}`,
-            paddingLeft: '24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '20px',
-            alignSelf: 'stretch',
-          }}
-        >
+      {/* Right Sidebar: Continuous Vertical Line & Activity History Feed (Rule 11) */}
+      <aside
+        className="custom-scrollbar hide-on-mobile"
+        style={{
+          width: '280px',
+          flexShrink: 0,
+          height: '100%',
+          overflowY: 'auto',
+          borderLeft: `1px solid ${borderColor}`,
+          padding: '20px 24px 80px 24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '18px',
+          backgroundColor: isLightMode ? '#FFFFFF' : 'transparent',
+        }}
+      >
           <div
             style={{
               fontSize: '14px',
@@ -563,7 +570,6 @@ export const SubscriptionPlanDetailView: React.FC<SubscriptionPlanDetailViewProp
             ))}
           </div>
         </aside>
-      </div>
 
       {/* Filter Modal */}
       <SubscriptionDetailsFilterModal
