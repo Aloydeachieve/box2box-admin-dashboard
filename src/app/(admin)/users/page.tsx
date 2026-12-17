@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Search,
@@ -17,6 +17,25 @@ import {
 } from 'lucide-react';
 import { UserConfirmModal, UserActionType } from '@/components/users/UserConfirmModal';
 import { useAdmin } from '@/components/layout/AdminContext';
+import { ConfirmPasswordModal } from '@/components/admin-mgt/ConfirmPasswordModal';
+import { getApiErrorMessage } from '@/lib/api/errors';
+import {
+  listUsers,
+  getUsersSummary,
+  getUserStatistics,
+  setManagedUserStatus,
+  deleteManagedUser,
+  bulkManagedUsers,
+  managedUserName,
+  formatJoinedDate,
+  ROLE_LABELS,
+  STATUS_LABELS,
+  type ManagedRole,
+  type ManagedStatus,
+  type ManagedUser,
+  type ManagedUserSummary,
+  type UserStatistics,
+} from '@/services/userService';
 
 export interface UserRowData {
   id: string;
@@ -34,7 +53,82 @@ export interface UserRowData {
   avgDeliveryTime?: string;
   totalOrders?: number;
   earnings?: string;
+  /** Role used for this row's actions (API endpoints are per role) */
+  role: ManagedRole;
+  /** All of the user's roles, e.g. "Customer, Rider" */
+  typeLabel: string;
 }
+
+const PAGE_SIZE = 50; // bulk actions accept at most 50 users, so "select all" stays within one call
+const TAB_ROLE: Record<'all' | 'box_owner' | 'customer' | 'rider', ManagedRole | undefined> = {
+  all: undefined,
+  box_owner: 'box_owner',
+  customer: 'customer',
+  rider: 'rider',
+};
+const SAMPLE_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80';
+
+/** API user → table row. Location, wallet and rider numbers are not in the API yet, so they stay as sample values. */
+const toRow = (u: ManagedUser, tabRole: ManagedRole | undefined): UserRowData => {
+  const role = tabRole ?? u.profiles[0]?.role ?? 'customer';
+  const profile = u.profiles.find((pr) => pr.role === role) ?? u.profiles[0];
+  return {
+    id: u.id,
+    name: managedUserName(u),
+    phone: u.phone_number || '—',
+    email: u.email || '—',
+    avatar: SAMPLE_AVATAR,
+    location: profile?.residential_address || 'Wuse II, Abuja, Nigeria',
+    dateJoined: formatJoinedDate(u.created_at),
+    userType: ROLE_LABELS[role],
+    typeLabel: u.profiles.length > 0 ? u.profiles.map((pr) => ROLE_LABELS[pr.role]).join(', ') : ROLE_LABELS[role],
+    walletBalance: '₦300,000,000,000',
+    status: STATUS_LABELS[u.account_status],
+    riderScore: '78%',
+    acceptanceRate: '90%',
+    avgDeliveryTime: '7 mins',
+    totalOrders: 40,
+    earnings: '₦300,000,000,000',
+    role,
+  };
+};
+
+// ---- chart geometry (same shapes as the design, sized from real numbers) ----
+/** Point on the half-circle gauge (center 80,75, radius 60) at fraction f of the way from left to right */
+const gaugePoint = (f: number, r = 60) => {
+  const a = Math.PI * (1 - f);
+  return { x: 80 + r * Math.cos(a), y: 75 - r * Math.sin(a) };
+};
+const gaugeArc = (f0: number, f1: number) => {
+  const a = gaugePoint(f0);
+  const b = gaugePoint(Math.min(f1, 0.9999));
+  return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} A 60 60 0 0 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
+};
+/** Pie slice (center 50,50, radius 45) from fraction f0 to f1, clockwise from the top */
+const piePoint = (f: number, r = 45) => ({ x: 50 + r * Math.sin(2 * Math.PI * f), y: 50 - r * Math.cos(2 * Math.PI * f) });
+const pieSlice = (f0: number, f1: number) => {
+  const a = piePoint(f0);
+  const b = piePoint(Math.min(f1, 0.9999));
+  return `M 50 50 L ${a.x.toFixed(2)} ${a.y.toFixed(2)} A 45 45 0 ${f1 - f0 > 0.5 ? 1 : 0} 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)} Z`;
+};
+const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
+const fmt = (n: number | undefined) => (n === undefined ? '—' : n.toLocaleString());
+
+/** "This week" dropdown → statistics window */
+const periodWindow = (period: string) => {
+  const until = Math.floor(Date.now() / 1000);
+  if (period === 'Today') {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return { from: Math.floor(d.getTime() / 1000), until };
+  }
+  const days = period === 'This month' ? 30 : period === 'This year' ? 365 : 7;
+  return { from: until - days * 86400, until };
+};
+
+// Customers and riders open their own profile views; box owners keep the owner view
+const userProfilePath = (id: string, userType: string) =>
+  userType === 'Customer' ? `/users/${id}?type=customer` : userType === 'Rider' ? `/users/${id}?type=rider` : `/users/${id}`;
 
 export default function UsersManagementPage() {
   const router = useRouter();
@@ -58,128 +152,113 @@ export default function UsersManagementPage() {
   // Success Toast state
   const [toastMessage, setToastMessage] = useState<{ title: string; subtitle: string; type: UserActionType } | null>(null);
 
-  // Mock list of users matching Figma Screenshots 3, 4, 5
-  const [users, setUsers] = useState<UserRowData[]>([
-    {
-      id: '1',
-      name: 'Akuagwuagwu Hmerichukwu',
-      phone: '08156724568',
-      email: 'ae@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80',
-      location: 'Wuse II, Abuja, Nigeria',
-      dateJoined: 'May 02, 2025',
-      userType: 'Customer',
-      walletBalance: '₦300,000,000,000',
-      status: 'Active',
-      riderScore: '78%',
-      acceptanceRate: '90%',
-      avgDeliveryTime: '7 mins',
-      totalOrders: 40,
-      earnings: '₦300,000,000,000',
-    },
-    {
-      id: '2',
-      name: 'Akuagwuagwu Hmerichukwu',
-      phone: '08156724568',
-      email: 'ae@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&auto=format&fit=crop&q=80',
-      location: 'Wuse II, Abuja, Nigeria',
-      dateJoined: 'May 02, 2025',
-      userType: 'Box owner',
-      walletBalance: '₦300,000,000,000',
-      status: 'Active',
-      riderScore: '78%',
-      acceptanceRate: '90%',
-      avgDeliveryTime: '7 mins',
-      totalOrders: 40,
-      earnings: '₦300,000,000,000',
-    },
-    {
-      id: '3',
-      name: 'Akuagwuagwu Hmerichukwu',
-      phone: '08156724568',
-      email: 'ae@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=80&auto=format&fit=crop&q=80',
-      location: 'Wuse II, Abuja, Nigeria',
-      dateJoined: 'May 02, 2025',
-      userType: 'Customer',
-      walletBalance: '₦300,000,000,000',
-      status: 'Suspended',
-      riderScore: '78%',
-      acceptanceRate: '90%',
-      avgDeliveryTime: '7 mins',
-      totalOrders: 40,
-      earnings: '₦300,000,000,000',
-    },
-    {
-      id: '4',
-      name: 'Akuagwuagwu Hmerichukwu',
-      phone: '08156724568',
-      email: 'ae@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&auto=format&fit=crop&q=80',
-      location: 'Wuse II, Abuja, Nigeria',
-      dateJoined: 'May 02, 2025',
-      userType: 'Rider',
-      walletBalance: '₦300,000,000,000',
-      status: 'Inactive',
-      riderScore: '78%',
-      acceptanceRate: '90%',
-      avgDeliveryTime: '7 mins',
-      totalOrders: 40,
-      earnings: '₦300,000,000,000',
-    },
-    {
-      id: '5',
-      name: 'Akuagwuagwu Hmerichukwu',
-      phone: '08156724568',
-      email: 'ae@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&auto=format&fit=crop&q=80',
-      location: 'Wuse II, Abuja, Nigeria',
-      dateJoined: 'May 02, 2025',
-      userType: 'Customer',
-      walletBalance: '₦300,000,000,000',
-      status: 'Active',
-      riderScore: '78%',
-      acceptanceRate: '90%',
-      avgDeliveryTime: '7 mins',
-      totalOrders: 40,
-      earnings: '₦300,000,000,000',
-    },
-    {
-      id: '6',
-      name: 'Akuagwuagwu Hmerichukwu',
-      phone: '08156724568',
-      email: 'ae@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=80&auto=format&fit=crop&q=80',
-      location: 'Wuse II, Abuja, Nigeria',
-      dateJoined: 'May 02, 2025',
-      userType: 'Rider',
-      walletBalance: '₦300,000,000,000',
-      status: 'Active',
-      riderScore: '78%',
-      acceptanceRate: '90%',
-      avgDeliveryTime: '7 mins',
-      totalOrders: 40,
-      earnings: '₦300,000,000,000',
-    },
-    {
-      id: '7',
-      name: 'Akuagwuagwu Hmerichukwu',
-      phone: '08156724568',
-      email: 'ae@gmail.com',
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&auto=format&fit=crop&q=80',
-      location: 'Wuse II, Abuja, Nigeria',
-      dateJoined: 'May 02, 2025',
-      userType: 'Box owner',
-      walletBalance: '₦300,000,000,000',
-      status: 'Active',
-      riderScore: '78%',
-      acceptanceRate: '90%',
-      avgDeliveryTime: '7 mins',
-      totalOrders: 40,
-      earnings: '₦300,000,000,000',
-    },
-  ]);
+  // Data from the API (GET /v1/admin/users and friends)
+  const [users, setUsers] = useState<UserRowData[]>([]);
+  // Which request the table is showing; loading = the current request has not answered yet
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [pageNow, setPageNow] = useState(1);
+  const [pageTotal, setPageTotal] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reloadUsers = useCallback(() => setReloadKey((k) => k + 1), []);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [summary, setSummary] = useState<ManagedUserSummary | null>(null);
+  const [roleCounts, setRoleCounts] = useState<Partial<Record<ManagedRole, number>>>({});
+  const [stats, setStats] = useState<UserStatistics | null>(null);
+  // Delete step 2: SuperAdmin password
+  const [passwordStep, setPasswordStep] = useState<{ ids: string[]; name?: string } | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  // Row action menu position (fixed, so the table never clips it — Rule 9)
+  const [menuPos, setMenuPos] = useState<{ right: number; top?: number; bottom?: number } | null>(null);
+
+  // Back to page 1 (and clear the selection) when the tab, status or search changes
+  const resetPaging = () => {
+    setPageNow(1);
+    setSelectedUserIds([]);
+  };
+
+  // Search waits for typing to pause
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const next = searchQuery.trim();
+      setDebouncedSearch((prev) => {
+        if (prev !== next) resetPaging();
+        return next;
+      });
+    }, 350);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  const requestKey = JSON.stringify([activeTab, statusFilter, debouncedSearch, pageNow, reloadKey]);
+  const isLoading = loadedKey !== requestKey;
+
+  // Table rows
+  useEffect(() => {
+    const controller = new AbortController();
+    const role = TAB_ROLE[activeTab];
+    listUsers(
+      {
+        page: pageNow,
+        per_page: PAGE_SIZE,
+        q: debouncedSearch || undefined,
+        status: statusFilter === 'All' ? undefined : (statusFilter.toLowerCase() as ManagedStatus),
+        role,
+      },
+      controller.signal
+    )
+      .then((d) => {
+        setUsers(d.items.map((u) => toRow(u, role)));
+        setPageTotal(d.total);
+        setLoadError(null);
+        setLoadedKey(requestKey);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setLoadError(getApiErrorMessage(err, 'Could not load users.'));
+        setLoadedKey(requestKey);
+      });
+    return () => controller.abort();
+  }, [activeTab, statusFilter, debouncedSearch, pageNow, reloadKey, requestKey]);
+
+  // Totals: summary and one count per role (for the tabs and the Total users chart)
+  useEffect(() => {
+    const controller = new AbortController();
+    getUsersSummary(controller.signal)
+      .then(setSummary)
+      .catch(() => {});
+    (['box_owner', 'customer', 'rider'] as ManagedRole[]).forEach((role) => {
+      listUsers({ role, per_page: 1 }, controller.signal)
+        .then((d) => setRoleCounts((prev) => ({ ...prev, [role]: d.total })))
+        .catch(() => {});
+    });
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  // Statistics for the "This week" dropdown (active users, growth)
+  useEffect(() => {
+    const controller = new AbortController();
+    getUserStatistics(periodWindow(timePeriod), controller.signal)
+      .then(setStats)
+      .catch(() => !controller.signal.aborted && setStats(null));
+    return () => controller.abort();
+  }, [timePeriod, reloadKey]);
+
+  // Close the row menu on any outside click, scroll or resize
+  useEffect(() => {
+    if (!activeActionMenuId) return;
+    const close = () => {
+      setActiveActionMenuId(null);
+      setMenuPos(null);
+    };
+    document.addEventListener('click', close);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      document.removeEventListener('click', close);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, [activeActionMenuId]);
 
   const handleToggleSelectAll = () => {
     if (selectedUserIds.length === filteredUsers.length && filteredUsers.length > 0) {
@@ -215,91 +294,126 @@ export default function UsersManagementPage() {
     setConfirmModalOpen(true);
   };
 
-  // Perform action after confirmation
-  const handleExecuteConfirmedAction = () => {
-    if (confirmIsBulk) {
-      if (confirmActionType === 'delete') {
-        setUsers((prev) => prev.filter((u) => !selectedUserIds.includes(u.id)));
-        setToastMessage({
-          title: 'User deleted',
-          subtitle: `You successfully deleted ${selectedUserIds.length} users`,
-          type: 'delete',
-        });
-      } else if (confirmActionType === 'suspend') {
-        setUsers((prev) =>
-          prev.map((u) => (selectedUserIds.includes(u.id) ? { ...u, status: 'Suspended' } : u))
-        );
-        setToastMessage({
-          title: 'User suspended',
-          subtitle: `You successfully suspended ${selectedUserIds.length} users`,
-          type: 'suspend',
-        });
-      } else if (confirmActionType === 'reactivate') {
-        setUsers((prev) =>
-          prev.map((u) => (selectedUserIds.includes(u.id) ? { ...u, status: 'Active' } : u))
-        );
-        setToastMessage({
-          title: 'User reactivated',
-          subtitle: `You successfully reactivated ${selectedUserIds.length} users`,
-          type: 'reactivate',
-        });
-      }
-      setSelectedUserIds([]);
-    } else if (targetUserId) {
-      const targetUser = users.find((u) => u.id === targetUserId);
-      const name = targetUser ? targetUser.name : 'this user';
-
-      if (confirmActionType === 'delete') {
-        setUsers((prev) => prev.filter((u) => u.id !== targetUserId));
-        setSelectedUserIds((prev) => prev.filter((id) => id !== targetUserId));
-        setToastMessage({
-          title: 'User deleted',
-          subtitle: `You successfully deleted ${name}`,
-          type: 'delete',
-        });
-      } else if (confirmActionType === 'suspend') {
-        setUsers((prev) =>
-          prev.map((u) => (u.id === targetUserId ? { ...u, status: 'Suspended' } : u))
-        );
-        setToastMessage({
-          title: 'User suspended',
-          subtitle: `You successfully suspended ${name}`,
-          type: 'suspend',
-        });
-      } else if (confirmActionType === 'reactivate') {
-        setUsers((prev) =>
-          prev.map((u) => (u.id === targetUserId ? { ...u, status: 'Active' } : u))
-        );
-        setToastMessage({
-          title: 'User reactivated',
-          subtitle: `You successfully reactivated ${name}`,
-          type: 'reactivate',
-        });
-      }
-    }
-
-    setConfirmModalOpen(false);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 4500);
+  const showToast = (msg: { title: string; subtitle: string; type: UserActionType }) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 4500);
   };
 
-  // Filtered rows
-  const filteredUsers = users.filter((u) => {
-    if (activeTab === 'box_owner' && u.userType !== 'Box owner') return false;
-    if (activeTab === 'customer' && u.userType !== 'Customer') return false;
-    if (activeTab === 'rider' && u.userType !== 'Rider') return false;
-    if (statusFilter !== 'All' && u.status !== statusFilter) return false;
-    if (
-      searchQuery &&
-      !u.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
-      !u.email.toLowerCase().includes(searchQuery.toLowerCase()) &&
-      !u.location.toLowerCase().includes(searchQuery.toLowerCase())
-    ) {
-      return false;
+  /** Runs suspend / reactivate / delete on users, one bulk call per role (API endpoints are per role). */
+  const runOnUsers = async (ids: string[], action: 'suspend' | 'reactivate' | 'delete', password?: string) => {
+    const byRole = new Map<ManagedRole, string[]>();
+    ids.forEach((id) => {
+      const row = users.find((u) => u.id === id);
+      if (!row) return;
+      byRole.set(row.role, [...(byRole.get(row.role) ?? []), id]);
+    });
+    let done = 0;
+    let wrongPassword = false;
+    for (const [role, roleIds] of byRole) {
+      const result = await bulkManagedUsers(role, roleIds, action, password);
+      result.items.forEach((item) => {
+        if (item.success) done += 1;
+        else if (item.status === 401) wrongPassword = true;
+      });
     }
-    return true;
-  });
+    return { done, wrongPassword };
+  };
+
+  // Perform action after confirmation (delete goes on to the password step)
+  const handleExecuteConfirmedAction = async () => {
+    const ids = confirmIsBulk ? selectedUserIds : targetUserId ? [targetUserId] : [];
+    const targetUser = !confirmIsBulk ? users.find((u) => u.id === targetUserId) : undefined;
+    const name = targetUser ? targetUser.name : 'this user';
+    setConfirmModalOpen(false);
+    if (ids.length === 0) return;
+
+    if (confirmActionType === 'delete') {
+      setPasswordError(null);
+      setPasswordStep({ ids, name: targetUser?.name });
+      return;
+    }
+
+    const action = confirmActionType;
+    try {
+      if (!confirmIsBulk && targetUser) {
+        await setManagedUserStatus(targetUser.role, targetUser.id, action);
+        showToast({
+          title: action === 'suspend' ? 'User suspended' : 'User reactivated',
+          subtitle: `You successfully ${action === 'suspend' ? 'suspended' : 'reactivated'} ${name}`,
+          type: action,
+        });
+      } else {
+        const { done } = await runOnUsers(ids, action);
+        showToast({
+          title: action === 'suspend' ? 'User suspended' : 'User reactivated',
+          subtitle: `You successfully ${action === 'suspend' ? 'suspended' : 'reactivated'} ${done} of ${ids.length} users`,
+          type: action,
+        });
+        setSelectedUserIds([]);
+      }
+      reloadUsers();
+    } catch (err) {
+      showToast({ title: 'Action failed', subtitle: getApiErrorMessage(err, 'Please try again.'), type: 'delete' });
+    }
+  };
+
+  // Delete step 2: password typed in ConfirmPasswordModal
+  const handleDeleteWithPassword = async (password: string) => {
+    if (!passwordStep) return;
+    const { ids, name } = passwordStep;
+    try {
+      if (ids.length === 1) {
+        const row = users.find((u) => u.id === ids[0]);
+        if (!row) return;
+        await deleteManagedUser(row.role, row.id, password);
+      } else {
+        const { done, wrongPassword } = await runOnUsers(ids, 'delete', password);
+        if (done === 0 && wrongPassword) {
+          const e = new Error('wrong password') as Error & { status: number };
+          e.status = 401;
+          throw e;
+        }
+      }
+      setPasswordStep(null);
+      setPasswordError(null);
+      setSelectedUserIds([]);
+      showToast({
+        title: 'User deleted',
+        subtitle: ids.length === 1 ? `You successfully deleted ${name ?? 'this user'}` : `You successfully deleted ${ids.length} users`,
+        type: 'delete',
+      });
+      reloadUsers();
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      setPasswordError(
+        status === 401 ? 'That password is not correct. Please try again.' : getApiErrorMessage(err, 'Could not delete. Please try again.')
+      );
+      throw err;
+    }
+  };
+
+  // Rows already come filtered by the API (tab, status, search)
+  const filteredUsers = users;
+  const pageStart = pageTotal === 0 ? 0 : (pageNow - 1) * PAGE_SIZE + 1;
+  const pageEnd = Math.min(pageNow * PAGE_SIZE, pageTotal);
+  const canPrev = pageNow > 1;
+  const canNext = pageEnd < pageTotal;
+
+  // Stat card numbers
+  const ownerCount = roleCounts.box_owner ?? 0;
+  const riderCount = roleCounts.rider ?? 0;
+  const customerCount = roleCounts.customer ?? 0;
+  const roleSum = ownerCount + riderCount + customerCount;
+  const fOwner = roleSum > 0 ? ownerCount / roleSum : 0;
+  const fRider = roleSum > 0 ? riderCount / roleSum : 0;
+  const statusTotal = summary ? summary.active + summary.inactive + summary.suspended : 0;
+  const fActive = statusTotal > 0 && summary ? summary.active / statusTotal : 0;
+  const fSuspended = statusTotal > 0 && summary ? summary.suspended / statusTotal : 0;
+  const activeUsers = stats?.distinct_logged_in_users;
+  const activePct = summary && activeUsers !== undefined ? pct(activeUsers, summary.total) : 0;
+  const growth = stats?.registration_growth_percent;
+  const growthText = growth === null || growth === undefined ? '—' : `${growth >= 0 ? '+' : ''}${Math.round(growth)}%`;
+  const colSpan = activeTab === 'rider' ? 9 : 8;
 
   const cardBg = isLightMode ? '#FFFFFF' : 'transparent';
   const cardBorder = isLightMode ? '1px solid #E5E7EB' : '1px solid rgba(255, 255, 255, 0.08)';
@@ -418,7 +532,7 @@ export default function UsersManagementPage() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ fontSize: '12px', color: subtextColor }}>Total users</span>
-              <span style={{ fontSize: '13px', fontWeight: 700, color: textColor }}>200,000,000</span>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: textColor }}>{fmt(summary?.total)}</span>
             </div>
             <div style={{ display: 'flex', gap: '8px', fontSize: '9px', color: subtextColor, marginTop: '4px' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
@@ -436,12 +550,28 @@ export default function UsersManagementPage() {
           <div style={{ display: 'flex', justifyContent: 'center', margin: '6px 0 0 0' }}>
             <svg width="150" height="75" viewBox="0 0 160 80">
               <path d="M 20 75 A 60 60 0 0 1 140 75" fill="none" stroke="#222226" strokeWidth="22" />
-              <path d="M 20 75 A 60 60 0 0 1 80 15" fill="none" stroke="#0C4A4D" strokeWidth="22" />
-              <path d="M 80 15 A 60 60 0 0 1 122 33" fill="none" stroke="#F5C842" strokeWidth="22" />
-              <path d="M 122 33 A 60 60 0 0 1 140 75" fill="none" stroke="#B37D14" strokeWidth="22" />
-              <text x="48" y="52" fill="#FFFFFF" fontSize="9" fontWeight="700">50%</text>
-              <text x="100" y="32" fill="#000000" fontSize="8" fontWeight="700">25%</text>
-              <text x="126" y="56" fill="#FFFFFF" fontSize="8" fontWeight="700">25%</text>
+              {/* Split by role: Box owner, Rider, Customer (counts from the API) */}
+              {roleSum > 0 && (
+                <>
+                  {fOwner > 0 && <path d={gaugeArc(0, fOwner)} fill="none" stroke="#0C4A4D" strokeWidth="22" />}
+                  {fRider > 0 && <path d={gaugeArc(fOwner, fOwner + fRider)} fill="none" stroke="#F5C842" strokeWidth="22" />}
+                  {fOwner + fRider < 1 && <path d={gaugeArc(fOwner + fRider, 1)} fill="none" stroke="#B37D14" strokeWidth="22" />}
+                  {[
+                    { f0: 0, f1: fOwner, color: '#FFFFFF' },
+                    { f0: fOwner, f1: fOwner + fRider, color: '#000000' },
+                    { f0: fOwner + fRider, f1: 1, color: '#FFFFFF' },
+                  ]
+                    .filter((seg) => seg.f1 - seg.f0 >= 0.08)
+                    .map((seg) => {
+                      const mid = gaugePoint((seg.f0 + seg.f1) / 2);
+                      return (
+                        <text key={seg.f0} x={mid.x} y={mid.y + 3} fill={seg.color} fontSize="8" fontWeight="700" textAnchor="middle">
+                          {Math.round((seg.f1 - seg.f0) * 100)}%
+                        </text>
+                      );
+                    })}
+                </>
+              )}
             </svg>
           </div>
         </div>
@@ -462,7 +592,7 @@ export default function UsersManagementPage() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{ fontSize: '12px', color: subtextColor }}>Active users</span>
-              <span style={{ fontSize: '13px', fontWeight: 700, color: textColor }}>15,000,000</span>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: textColor }}>{fmt(activeUsers)}</span>
             </div>
             <div style={{ fontSize: '10px', color: '#71717A', marginTop: '2px' }}>Users who login daily</div>
           </div>
@@ -470,7 +600,9 @@ export default function UsersManagementPage() {
           <div style={{ display: 'flex', justifyContent: 'center', position: 'relative' }}>
             <svg width="150" height="75" viewBox="0 0 160 80">
               <path d="M 20 75 A 60 60 0 0 1 140 75" fill="none" stroke="#222226" strokeWidth="20" strokeLinecap="round" />
-              <path d="M 20 75 A 60 60 0 0 1 105 22" fill="none" stroke="#F5C842" strokeWidth="20" strokeLinecap="round" />
+              {activePct > 0 && (
+                <path d={gaugeArc(0, activePct / 100)} fill="none" stroke="#F5C842" strokeWidth="20" strokeLinecap="round" />
+              )}
             </svg>
             <div
               style={{
@@ -481,7 +613,7 @@ export default function UsersManagementPage() {
               }}
             >
               <div style={{ fontSize: '9px', color: subtextColor }}>Active users</div>
-              <div style={{ fontSize: '15px', fontWeight: 700, color: textColor }}>40%</div>
+              <div style={{ fontSize: '15px', fontWeight: 700, color: textColor }}>{activePct}%</div>
             </div>
           </div>
         </div>
@@ -516,12 +648,31 @@ export default function UsersManagementPage() {
 
           <div style={{ display: 'flex', justifyContent: 'center', margin: '4px 0' }}>
             <svg width="86" height="86" viewBox="0 0 100 100">
-              <path d="M 50 50 L 50 5 A 45 45 0 0 1 50 95 Z" fill="#F5C842" />
-              <path d="M 50 50 L 50 95 A 45 45 0 0 1 12 65 Z" fill="#EF4444" />
-              <path d="M 50 50 L 12 65 A 45 45 0 0 1 50 5 Z" fill="#E5E7EB" />
-              <text x="68" y="54" fill="#000000" fontSize="9" fontWeight="700">50%</text>
-              <text x="32" y="74" fill="#FFFFFF" fontSize="8" fontWeight="700">20%</text>
-              <text x="28" y="38" fill="#111827" fontSize="8" fontWeight="700">30%</text>
+              {/* Active / Suspended / Inactive shares (GET /v1/admin/users/summary) */}
+              {statusTotal > 0 &&
+                [
+                  { f0: 0, f1: fActive, fill: '#F5C842', text: '#000000' },
+                  { f0: fActive, f1: fActive + fSuspended, fill: '#EF4444', text: '#FFFFFF' },
+                  { f0: fActive + fSuspended, f1: 1, fill: '#E5E7EB', text: '#111827' },
+                ]
+                  .filter((seg) => seg.f1 - seg.f0 > 0)
+                  .map((seg) => {
+                    const mid = piePoint((seg.f0 + seg.f1) / 2, 26);
+                    return (
+                      <React.Fragment key={seg.fill}>
+                        {seg.f1 - seg.f0 >= 0.9999 ? (
+                          <circle cx="50" cy="50" r="45" fill={seg.fill} />
+                        ) : (
+                          <path d={pieSlice(seg.f0, seg.f1)} fill={seg.fill} />
+                        )}
+                        {seg.f1 - seg.f0 >= 0.08 && (
+                          <text x={mid.x} y={mid.y + 3} fill={seg.text} fontSize="8.5" fontWeight="700" textAnchor="middle">
+                            {Math.round((seg.f1 - seg.f0) * 100)}%
+                          </text>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
             </svg>
           </div>
         </div>
@@ -547,14 +698,14 @@ export default function UsersManagementPage() {
             <span
               style={{
                 fontSize: '10px',
-                color: '#10B981',
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                color: growth !== null && growth !== undefined && growth < 0 ? '#EF4444' : '#10B981',
+                backgroundColor: growth !== null && growth !== undefined && growth < 0 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)',
                 padding: '2px 6px',
                 borderRadius: '4px',
                 fontWeight: 600,
               }}
             >
-              +14%
+              {growthText}
             </span>
           </div>
 
@@ -685,16 +836,19 @@ export default function UsersManagementPage() {
         {/* Category Tabs: All, Box owner, Customer, Rider */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', overflowX: 'auto' }}>
           {[
-            { id: 'all', label: 'All (5,000,045)' },
-            { id: 'box_owner', label: 'Box owner (1,456,863)' },
-            { id: 'customer', label: 'Customer (679,086)' },
-            { id: 'rider', label: 'Rider (3,673,900)' },
+            { id: 'all', label: `All (${fmt(summary?.total)})` },
+            { id: 'box_owner', label: `Box owner (${fmt(roleCounts.box_owner)})` },
+            { id: 'customer', label: `Customer (${fmt(roleCounts.customer)})` },
+            { id: 'rider', label: `Rider (${fmt(roleCounts.rider)})` },
           ].map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => {
+                  setActiveTab(tab.id as any);
+                  resetPaging();
+                }}
                 style={{
                   background: 'none',
                   border: 'none',
@@ -785,6 +939,7 @@ export default function UsersManagementPage() {
                     onClick={() => {
                       setStatusFilter(st);
                       setShowStatusMenu(false);
+                      resetPaging();
                     }}
                     style={{
                       padding: '8px 12px',
@@ -839,7 +994,7 @@ export default function UsersManagementPage() {
                 style={{ cursor: 'pointer', accentColor: '#F5C842', width: '15px', height: '15px' }}
               />
               <span style={{ fontSize: '13px', fontWeight: 600, color: textColor }}>
-                {selectedUserIds.length} of 100 Selected
+                {selectedUserIds.length} of {filteredUsers.length} Selected
               </span>
             </div>
 
@@ -946,7 +1101,29 @@ export default function UsersManagementPage() {
               </tr>
             </thead>
             <tbody>
-              {filteredUsers.map((user) => {
+              {(isLoading || loadError || filteredUsers.length === 0) && (
+                <tr>
+                  <td colSpan={colSpan} style={{ padding: '28px 16px', textAlign: 'center', fontSize: '12.5px', color: subtextColor }}>
+                    {isLoading ? (
+                      'Loading users…'
+                    ) : loadError ? (
+                      <span>
+                        {loadError}{' '}
+                        <button
+                          type="button"
+                          onClick={reloadUsers}
+                          style={{ background: 'none', border: 'none', color: '#F5C842', cursor: 'pointer', fontSize: '12.5px', fontWeight: 600, padding: 0 }}
+                        >
+                          Try again
+                        </button>
+                      </span>
+                    ) : (
+                      'No users found.'
+                    )}
+                  </td>
+                </tr>
+              )}
+              {!isLoading && !loadError && filteredUsers.map((user, index) => {
                 const isSelected = selectedUserIds.includes(user.id);
                 const isMenuOpen = activeActionMenuId === user.id;
 
@@ -986,7 +1163,7 @@ export default function UsersManagementPage() {
                       <>
                         <td
                           style={{ padding: '14px 12px', cursor: 'pointer' }}
-                          onClick={() => router.push(`/users/${user.id}`)}
+                          onClick={() => router.push(userProfilePath(user.id, user.userType))}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                             <img
@@ -1025,7 +1202,7 @@ export default function UsersManagementPage() {
                       <>
                         <td
                           style={{ padding: '14px 12px', cursor: 'pointer' }}
-                          onClick={() => router.push(`/users/${user.id}`)}
+                          onClick={() => router.push(userProfilePath(user.id, user.userType))}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                             <img
@@ -1048,7 +1225,7 @@ export default function UsersManagementPage() {
                           {user.dateJoined}
                         </td>
                         <td style={{ padding: '14px 12px', fontSize: '12px', color: textColor, fontWeight: 500 }}>
-                          {user.userType}
+                          {user.typeLabel}
                         </td>
                         <td style={{ padding: '14px 12px', fontSize: '12px', color: textColor, fontWeight: 600 }}>
                           {user.walletBalance}
@@ -1083,7 +1260,22 @@ export default function UsersManagementPage() {
                     {/* Action Column */}
                     <td style={{ padding: '14px 12px', position: 'relative' }}>
                       <button
-                        onClick={() => setActiveActionMenuId(isMenuOpen ? null : user.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isMenuOpen) {
+                            setActiveActionMenuId(null);
+                            setMenuPos(null);
+                            return;
+                          }
+                          // Rule 9: last rows open upward; drawn fixed so the table never clips it
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const isNearBottom = index >= filteredUsers.length - 2;
+                          setMenuPos({
+                            right: window.innerWidth - rect.right,
+                            ...(isNearBottom ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }),
+                          });
+                          setActiveActionMenuId(user.id);
+                        }}
                         title="Actions"
                         style={{
                           background: 'none',
@@ -1099,25 +1291,28 @@ export default function UsersManagementPage() {
                         <MoreVertical size={16} />
                       </button>
 
-                      {isMenuOpen && (
+                      {isMenuOpen && menuPos && (
                         <div
+                          onClick={(e) => e.stopPropagation()}
                           style={{
-                            position: 'absolute',
-                            right: '16px',
-                            top: '40px',
+                            position: 'fixed',
+                            right: `${menuPos.right}px`,
+                            top: menuPos.top !== undefined ? `${menuPos.top}px` : 'auto',
+                            bottom: menuPos.bottom !== undefined ? `${menuPos.bottom}px` : 'auto',
                             width: '180px',
                             backgroundColor: isLightMode ? '#FFFFFF' : '#1C1C20',
                             borderRadius: '10px',
                             border: isLightMode ? '1px solid #E5E7EB' : '1px solid rgba(255, 255, 255, 0.15)',
                             padding: '6px',
-                            zIndex: 40,
+                            zIndex: 60,
                             boxShadow: '0 12px 28px rgba(0, 0, 0, 0.45)',
                           }}
                         >
                           <div
                             onClick={() => {
                               setActiveActionMenuId(null);
-                              router.push(`/users/${user.id}`);
+                              setMenuPos(null);
+                              router.push(userProfilePath(user.id, user.userType));
                             }}
                             style={{
                               padding: '8px 10px',
@@ -1215,24 +1410,29 @@ export default function UsersManagementPage() {
           </table>
         </div>
 
-        {/* 5. Pagination */}
+      </div>
+
+      {/* 5. Pagination: directly under the table, outside its card (Rule 1) */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-start',
             gap: '16px',
-            padding: '14px 18px',
-            borderTop: isLightMode ? '1px solid #E5E7EB' : '1px solid rgba(255, 255, 255, 0.06)',
+            padding: '0 2px',
             fontSize: '12px',
             color: subtextColor,
           }}
         >
-          <span>1 - 100 of 5,000,045</span>
+          <span>
+            {pageStart} - {pageEnd} of {pageTotal.toLocaleString()}
+          </span>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             <button
               title="Previous"
+              disabled={!canPrev}
+              onClick={() => canPrev && setPageNow((n) => n - 1)}
               style={{
                 background: 'none',
                 border: isLightMode ? '1px solid #D1D5DB' : '1px solid rgba(255, 255, 255, 0.1)',
@@ -1243,13 +1443,16 @@ export default function UsersManagementPage() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: subtextColor,
-                cursor: 'pointer',
+                cursor: canPrev ? 'pointer' : 'not-allowed',
+                opacity: canPrev ? 1 : 0.4,
               }}
             >
               <ChevronLeft size={14} />
             </button>
             <button
               title="Next"
+              disabled={!canNext}
+              onClick={() => canNext && setPageNow((n) => n + 1)}
               style={{
                 background: 'none',
                 border: isLightMode ? '1px solid #D1D5DB' : '1px solid rgba(255, 255, 255, 0.1)',
@@ -1260,14 +1463,14 @@ export default function UsersManagementPage() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 color: subtextColor,
-                cursor: 'pointer',
+                cursor: canNext ? 'pointer' : 'not-allowed',
+                opacity: canNext ? 1 : 0.4,
               }}
             >
               <ChevronRight size={14} />
             </button>
           </div>
         </div>
-      </div>
 
       {/* Confirmation Modal */}
       <UserConfirmModal
@@ -1277,8 +1480,26 @@ export default function UsersManagementPage() {
         userCount={confirmIsBulk ? selectedUserIds.length : 1}
         userName={targetUserId ? users.find((u) => u.id === targetUserId)?.name : 'this user'}
         onClose={() => setConfirmModalOpen(false)}
-        onConfirm={handleExecuteConfirmedAction}
+        onConfirm={() => {
+          void handleExecuteConfirmedAction();
+        }}
         isLightMode={isLightMode}
+      />
+
+      {/* Delete step 2: SuperAdmin password (same pop-up as Delete admin) */}
+      <ConfirmPasswordModal
+        isOpen={!!passwordStep}
+        onClose={() => {
+          setPasswordStep(null);
+          setPasswordError(null);
+        }}
+        onConfirm={handleDeleteWithPassword}
+        isLightMode={isLightMode}
+        title={passwordStep && passwordStep.ids.length > 1 ? 'Delete users' : 'Delete user'}
+        itemName={passwordStep?.ids.length === 1 ? passwordStep.name : undefined}
+        fallbackName={passwordStep && passwordStep.ids.length > 1 ? `these ${passwordStep.ids.length} users` : 'this user'}
+        confirmLabel={passwordStep && passwordStep.ids.length > 1 ? 'Delete users' : 'Delete user'}
+        error={passwordError}
       />
 
       {/* Toast Notification */}

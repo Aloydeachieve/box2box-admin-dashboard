@@ -4,6 +4,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
+import { logout } from '@/services/authService';
 
 interface LogoutModalProps {
   isOpen: boolean;
@@ -20,9 +21,11 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     onClose();
-    router.push('/login');
+    // Revoke the session on the server (POST /v1/admin/auth/logout), then clear it locally.
+    await logout();
+    router.replace('/login');
   };
 
   return (

@@ -9,6 +9,96 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added - 2026-12-15 (Batch 38: Rider Profile, Responsive Profile Tables, Users API)
+
+- **Rider profile view** (`RiderProfileTabContent.tsx`, new; `/users/{id}?type=rider`): Deliveries, Wallet, Rewards, Referrals, Reports tabs from the rider Figma; rider header ("Last ride", no Default address / Delivery mode); rider summary cards (Trust score, Completion Rate, Total Deliveries, Avg Delivery Time, Wallet balance) and chart titles (Usage trend / Activity Chart, Earning Trend, Delivery efficiency). Filters reuse the box owner filter modal (Deliveries uses the Bookings filter). Static data.
+- **Profile tables responsive** (`ProfileTabKit.tsx`, new, shared by customer and rider): tables sit in a sideways-scroll wrapper with a minimum width, like the box owner tables; no squashed or cut columns at half screen. Reports 3-dots menu is drawn fixed and opens upward on the last rows (Rule 9).
+- **Users list connected** (`users/page.tsx`): rows from `GET /v1/admin/users` (tab = role, Status filter, search, 50 per page, real paging); tab counts and Total users chart from the summary and per-role totals; Users by status pie from `/users/summary`; Active users and growth % from `/users/statistics` (This week dropdown). Suspend / Reactivate / Delete (single and bulk) call the API; delete asks for the SuperAdmin password in a second pop-up. Pagination moved out of the table card, line above it removed (Rule 1); row menu no longer clipped, opens upward on last rows (Rule 9). Location (unless the API has an address), wallet, rider numbers and photo stay as sample values.
+- **User profile top connected** (`UserProfileDetailView.tsx`): name, id, status, email, phone, user type, joined date from `GET /v1/admin/{customers|riders|owners}/{id}`; Suspend/Reactivate and Delete (with password) call the API. Tabs, charts and activity sidebar stay sample.
+- Account page: session location line put back as static text until the API sends a location.
+- New `src/services/userService.ts`. `ConfirmPasswordModal` got a `fallbackName` prop ("this user").
+- `docs/Box2Box-Account-Users-Backend-Requests.pdf`: backend asks for the Account and Users pages.
+
+### Added - 2026-12-15 (Batch 37: Account Page Connected to the API)
+
+- **Account page** (`AccountView.tsx`): sample data removed. Profile (name, email, phone, role, branch, joined, last active, online dot) from `GET /v1/admin/account`; Active sessions from `GET /v1/admin/account/sessions` with Sign out (`DELETE …/sessions/{id}`) and Sign out all (`DELETE …/sessions/others`, keeps this browser signed in); Activity history from `GET /v1/admin/account/activity` (the Duration choice filters the loaded items, since the API has no date filter); Session log from `GET /v1/admin/account/session-history`; Summary cards use `GET /v1/admin/admins/{own id}/summary` (Admin/Inventory impact show "—" until the API sends them). Design unchanged; the 2FA rows are untouched.
+- **Update password pop-up** (`modals/UpdatePasswordModal.tsx`): boxes start empty (were pre-filled with "123456"); saves with `PUT /v1/admin/account/password`, shows the API error under the boxes, then logs out (the API ends every session) and goes to the login page.
+- New `src/services/accountService.ts`; shared helpers moved to `src/lib/displayFormat.ts` (used by Account and Admin details).
+
+### Added - 2026-12-14 (Batch 36: Admin Management Connected to the API — Branches, Admins, Admin Details & First-Time 2FA Setup)
+
+- **Branches tab** (`AdminManagementView.tsx`): sample rows removed; list, search, paging and delete now use `GET/DELETE /v1/admin/branches` through the new `src/services/branchService.ts`. Shows loading, error (with Try again) and empty states.
+- **New branch** (`CreateBranchView.tsx`, `modals/SelectLocationModal.tsx`): Country → State → City lists come from `GET /v1/countries`, `/countries/{id}/states`, `/states/{id}/areas` (new `src/services/geographyService.ts`); "All" removed from City; Save & Exit / Save & Continue call `POST /v1/admin/branches`.
+- **Admins tab**: sample rows removed; list, search, status filter and paging use `GET /v1/admin/admins`; Enable/Disable uses `PUT /v1/admin/admins/{id}/enabled`. Delete shows a message (the API needs the Super Admin's password; the Figma pop-up has no password box).
+- **New admin** (`CreateAdminView.tsx`): Full name is split into first/last name; roles from `GET /v1/admin/staff-roles`; one branch from the branches API; Save calls `POST /v1/admin/admins` (invitation). Inactive Save button now carries the pulsing badge (Rule 5).
+- **Role / branch pickers** (`modals/SelectRoleModal.tsx`, `modals/SelectBranchModal.tsx`): accept API options, a single-choice mode and an empty message; Edit admin still uses the built-in lists.
+- **Admin details** (`AdminDetailView.tsx`): profile, Summary (Daily/Weekly/Monthly), Activity history (Duration) and Session log now come from `GET /v1/admin/admins/{id}`, `/summary`, `/activity`, `/session-history` (new `src/services/adminService.ts`).
+- **Edit branch** (`EditBranchView.tsx`): sample values removed; the form loads `GET /v1/admin/branches/{id}` and saves only changed fields with `PATCH`. Update button stays inactive until something changes (Rule 5).
+- **Edit admin** (`EditAdminView.tsx`): loads `GET /v1/admin/admins/{id}`; saves name (`PATCH`), roles (`PUT …/roles`) and branch (`PUT …/branch`) only when changed. Email and phone are read-only (the API changes them only through a verification-code flow).
+- **Delete admin, step 2** (`ConfirmPasswordModal.tsx`, new): after "delete" is typed, a second pop-up (same layout as `DeleteConfirmModal`) asks for the Super Admin password, then calls `DELETE /v1/admin/admins/{id}`. A wrong password shows an error and keeps the pop-up open; the API client got a `keepSessionOn401` option so a wrong password does not log the admin out.
+- **First-time 2FA setup** (`app/login/2fa/page.tsx`, `app/login/page.tsx`): when login says enrollment is required, the 2FA page shows the QR code and setup key from `POST /v1/admin/auth/mfa/enrollment`, a 5-minute countdown, then the backup codes once after verification.
+
+### Added - 2026-12-10 (Batch 35: Customer Profile View)
+- **Customer profile ([`CustomerProfileTabContent.tsx`](src/components/dashboard/users/CustomerProfileTabContent.tsx), [`UserProfileDetailView.tsx`](src/components/dashboard/users/UserProfileDetailView.tsx))**:
+  - Users of type Customer now open `/users/<id>?type=customer`, which shows the customer profile from Figma ("Desktop - User - customer - view profile"): 5 tabs (Bookings, Wallet, Rewards, Referrals, Reports) with no Boxes tab. `?tab=boxes` on a customer falls back to Bookings.
+  - Each tab has the Figma stat cards, table columns and rows:
+    - Bookings: Order ID, Pick up, Drop off, Type, Date, Amount, Status.
+    - Wallet: Txn ID, Method, Type, Date, Amount, Status.
+    - Rewards: Action, Points (green for earned, red for spent), Date.
+    - Referrals: User (avatar, name, phone, email), User type, Date joined, Wallet balance, Status.
+    - Reports: Report ID, Title / Description, Category, Booking / Txn ID, Date, Severity, Status, Action.
+  - Tables follow Rules 1, 6 and 9: border-only card with no fill, no line under the last row, no horizontal scroll, and pagination directly under the table with the chevrons next to the count. The Reports action menu (View, which opens the support report) opens upward on the last rows.
+  - Box owners and riders (no `type`) keep the existing profile view unchanged.
+- **Customer filters ([`UserProfileFilterModal.tsx`](src/components/dashboard/users/UserProfileFilterModal.tsx))**: new `variant="customer"` with one tabbed modal per tab, matching Figma:
+  - Bookings: Status, Type, Duration.
+  - Wallet: Method, Type, Duration.
+  - Rewards: Type, Duration.
+  - Referrals: User type, Status, Duration.
+  - Reports: Report type, Status, Duration.
+  - The customer Duration options are Today, Last 7, 30 or 60 days, and Custom. The owner filters are unchanged.
+- **Users list ([`users/page.tsx`](src/app/(admin)/users/page.tsx))**: the name cell, row and View action send customers to the customer profile.
+
+### Added - 2026-12-09 (Batch 34: Real Admin Login via Box2Box API, API Client Foundation, Route Guard & Backend Gap Report)
+- **API proxy ([`next.config.ts`](next.config.ts), `.env.local`, `.env.example`)**:
+  - Added a `rewrites()` proxy: browser calls to `/b2b-api/*` are forwarded to `BOX2BOX_API_ORIGIN` (staging: `https://staging-api.box2box.africa`). The staging API sends no CORS headers, so direct browser calls would be blocked.
+  - `NEXT_PUBLIC_API_BASE_URL` now points at `/b2b-api` (replacing the placeholder `api.box2box.internal` URL).
+- **API foundation (`src/lib/api/`, `src/lib/auth/`, `src/services/`)**:
+  - [`client.ts`](src/lib/api/client.ts): shared `api.get/post/put/patch/delete` helper. Adds JSON headers and the `Bearer` token, unwraps the `{ success, message, status, data }` envelope, builds query strings, and on a `401` clears the session and redirects to `/login?next=...`. Includes `Paginated<T>` for list endpoints.
+  - [`errors.ts`](src/lib/api/errors.ts): `ApiError` and `getApiErrorMessage()` for the backend's problem+json errors (`code`, `title`, `detail`, field `errors`).
+  - [`session.ts`](src/lib/auth/session.ts): access token + expiry in `localStorage`, the 5-minute login challenge in `sessionStorage`, and a `useSession()` hook that stays in sync across tabs.
+  - [`authService.ts`](src/services/authService.ts): `login`, `getMfaEnrollment`, `verifyMfa`, `getMe`, `sendHeartbeat`, `logout` (Swagger tag "Admin authentication").
+- **Route guard ([`AuthGuard.tsx`](src/components/auth/AuthGuard.tsx), [`(admin)/layout.tsx`](src/app/(admin)/layout.tsx))**:
+  - Every dashboard page now requires a login; logged-out visitors are sent to `/login?next=<page>`.
+  - Sends `POST /v1/admin/auth/heartbeat` every 60 seconds while logged in, so the admin shows as Online in Admin management.
+- **Login flow ([`login/page.tsx`](src/app/login/page.tsx), [`login/2fa/page.tsx`](src/app/login/2fa/page.tsx), [`LogoutModal.tsx`](src/components/dashboard/modals/LogoutModal.tsx))**:
+  - Login calls `POST /v1/admin/auth/login`, then the 2FA page calls `POST /v1/admin/auth/mfa/verify` with the 6-digit authenticator code and lands on `/dashboard` (or the `?next=` page).
+  - Removed the hard-coded demo email and the bullet-character password/code values; added inline error messages ("Incorrect email or password.", wrong/expired code, network errors) and numeric 6-digit code input.
+  - An already logged-in admin who opens `/login` goes straight to `/dashboard`; opening `/login/2fa` without a login in progress goes back to `/login`.
+  - Accounts with `enrollment_required: true` (no authenticator yet) get a message instead of a setup screen, because the Figma login flow has no first-time 2FA setup screen.
+  - Logout now revokes the session on the server (`POST /v1/admin/auth/logout`) before clearing it locally.
+  - **Development-only empty-form login:** with `NEXT_PUBLIC_DEV_LOGIN_BYPASS=true` in `.env.local`, submitting the login form completely empty opens the dashboard (or the `?next=` page) without calling the API, for working on screens before a staging admin account exists. A filled-in form always uses the real login (wrong details show an error; correct ones go to the 2FA page), and a half-filled form asks for both fields. The bypass session has no token (API calls return 401), sends no heartbeat, lasts 12 hours, and is ignored in production builds.
+- **Backend gap report ([`docs/backend-missing-apis.md`](docs/backend-missing-apis.md))**: every screen still on mock data, grouped by module, plus 8 questions about existing endpoints, for the backend developer.
+
+### Added - 2026-12-01 (Batch 33: Visual Fidelity, Rule 6 Zero Extra Contrast, Rule 7 Edge-to-Edge Summary Slider, Header Route Highlighting, Country SVG Flags, and Left-Aligned Floating Input Tutorial Forms)
+- **Header & Navigation State ([`DashboardHeader.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardHeader.tsx), [`DashboardShell.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/DashboardShell.tsx))**:
+  - Updated `getActiveTab()` in `DashboardShell.tsx` to return `'countries'` on `/countries*` and `'tutorials'` on `/tutorials*`, preventing the left sidebar from falsely highlighting `Dashboard`.
+  - Updated header titles to `'Countries'` (`/countries`), `'Tutorials'` (`/tutorials`), `'Upload video'` (`/tutorials/new`), and `'Edit video'` (`/tutorials/[id]/edit`) matching Figma designs.
+  - Added active pathname highlighting to the Globe (`/countries`) and Film (`/tutorials*`) header action icon buttons using `var(--admin-selected-menu, #F7DF1E33)` background fill, `#DEC91B` border/color, and thicker `strokeWidth={2.4}`.
+- **Account Management Layout & Contrast Fix ([`AccountView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/account/AccountView.tsx))**:
+  - Enforced Rule 6 (Zero Extra Contrast): replaced elevated `#141416` dark gray card/button backgrounds with natural transparent backgrounds demarcated by `1px solid rgba(255, 255, 255, 0.08)` borders and wired `useAdmin()`.
+  - Fixed sub-column grid constraints (`minmax(250px, 276px) minmax(0, 1fr)` with `minWidth: 0`) so right-aligned elements (`Update password`, `Set up 2FA`, `Daily` dropdown, `Duration` dropdown, and `13:25` activity timestamps) stay completely visible and never clip behind the static `Session log` sidebar.
+  - Wrapped `Summary` stat cards in a bordered container with `padding: '20px 0'`, top header featuring a working `Daily / Weekly / Monthly` dropdown menu, and Rule 7 edge-to-edge drag-to-scroll track matching [`SlidableStats.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/dashboard/SlidableStats.tsx) (showing 3 cards initially while allowing drag/scroll to reveal the 4th card `Inventory Impact: 45%`).
+  - Wired `Duration` button in `Activity history` to open [`FilterDurationModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/transactions/revenue/modals/FilterDurationModal.tsx).
+- **Service Countries Layout, SVG Flags & Contrast Fix ([`CountriesView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/countries/CountriesView.tsx), [`NewCountryModal.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/countries/modals/NewCountryModal.tsx), [`CountryFlag.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/countries/CountryFlag.tsx))**:
+  - Moved the `Search` bar directly beside the `New country` button on the top-right header row, removed the `+` icon from `New country`, and enforced Rule 6 transparent backgrounds on Search, table card, and pagination buttons.
+  - Created [`CountryFlag.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/countries/CountryFlag.tsx) rendering `/image/Nigeria.svg` for Nigeria, `/image/algeria.svg` for Algeria, and crisp circular SVG flags for all other countries instead of Windows fallback text initials (`NG`, `GH`).
+  - Added creation timestamps underneath `Added by` names, unified toggle thumbs to white `#FFFFFF`, and aligned Rule 1 pagination chevrons directly next to the range counter (`1 - 5 of 5`).
+- **Manage Tutorials & Left-Aligned Floating Forms ([`TutorialsView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/TutorialsView.tsx), [`UploadTutorialView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/UploadTutorialView.tsx), [`EditTutorialView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/tutorials/EditTutorialView.tsx))**:
+  - `TutorialsView`: Removed `+` icon from `Upload video` button, removed `#141416` extra contrast across stat cards/table/controls (Rule 6), added green `+X% today` deltas to stat cards, removed underline below `Box Models (3)`, updated video thumbnails to `/image/box1.png`, removed avatars from `Uploaded by` and added upload timestamps below underlined admin names, rendered `App` column as comma-separated plain text without pills, and fixed Rule 1 adjacent pagination chevrons.
+  - `UploadTutorialView` & `EditTutorialView`: Removed `#141416` background on the `Rule Overview` container (Rule 6 transparent card with Rule 10 `#141416` opaque inputs), replaced heading with `Rule Overview`, placed `Title` and single-line `Description` `<input>` side by side with floating inside-input labels matching [`TriggerForm.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/fraud/configuration/TriggerForm.tsx), placed `App` selector and upload dropzone/preview in the left half column below `Title`, and placed action buttons cleanly below and outside the `Rule Overview` container.
+- **TypeScript Fix ([`EditBadgeView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/EditBadgeView.tsx))**:
+  - Removed 3 duplicate stray JSX style lines causing `TS1381`/`TS1382`.
+
 ### Added - 2026-11-30 (Batch 32: Rule 1 Decoupling in Point Usage, Account Management View with Rule 11 Static Right Sidebar & 2FA Flow, Service Countries View with Decoupled Table & Selection Modal, Manage Tutorials Suite with Left-Aligned Forms & Modals)
 - **Point Usage View ([`PointUsageView.tsx`](file:///c:/Users/sylve/projects/box2box-admin-dashboard/src/components/rewards/PointUsageView.tsx))**:
   - Remediated both "Usage breakdown" and "History" tabs to comply with Rule 1.
@@ -1608,3 +1698,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Desktop - Login - 2fa` (`/login/2fa`)
   - `Desktop - Forgot password` (`/forgot-password`)
   - Container card with surrounding thin white line and center vertical dividing line.
+
+## Batch 40 (2026-12-17) - Admin invite page and permission-based menu
+
+- New page `src/app/admin/activate/page.tsx` (`/admin/activate?token=...`): the invited admin chooses a password (12+ characters, confirm box) -> `POST /v1/admin/activation/complete` -> sent to `/login?activated=1` (green "Your account is active" note) -> normal login + Google Authenticator setup. Bad/expired links show a clear message; 429 shows "wait 5 minutes".
+- `authService.ts`: `activateAdmin`, `isActivationToken`, `MIN_ADMIN_PASSWORD_LENGTH`.
+- New `src/lib/auth/permissions.ts`: loads `/v1/admin/auth/me` once per login. Super Admin sees everything. Other admins see Dashboard, Account and Logout, plus Users (`users.view` / `customers.view` / `riders.view` / `owners.view`) and Admin mgt. (`admins.view` / `branches.view`). Sections with no backend permission yet are Super Admin only; add them to `SECTION_PERMISSIONS` when the backend adds permissions.
+- Sidebar items, and the header's Countries / Tutorials / Heat Map buttons, follow those rules. `AuthGuard` sends an admin who opens a page they can't see back to `/dashboard`.
+- Dev-only preview: `localStorage.setItem('b2b_preview_permissions', '["users.view"]')` then reload, to see the dashboard as a limited admin.
+
+## Batch 39 (2026-12-17) - Live test with a real login
+
+- Account, Users list (tabs, counts, search, summary, statistics) and a customer profile tested with real data: all load.
+- `src/lib/api/client.ts`: GET requests now retry twice when the server answers 502/503/504 (the backend sometimes answers 503 when several requests arrive together).
+- `AccountView.tsx`: the session log marks a login "Active" only while that session is still in the Active session list (timed-out sessions have no end entry).
+- Backend PDF rewritten (`docs/Box2Box-Account-Users-Backend-Requests.pdf`): full cross-check of every Account and Users screen item; removed points the backend already knows (impact %, location, per-type counts); added the live-test findings.
+

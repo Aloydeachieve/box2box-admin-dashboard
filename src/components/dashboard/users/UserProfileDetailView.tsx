@@ -23,13 +23,34 @@ import {
   CheckCircle,
   Clock3,
   X,
+  ShieldCheck,
+  RefreshCw,
+  Bike,
 } from 'lucide-react';
 import { useAdmin } from '@/components/layout/AdminContext';
 import { UserProfileFilterModal } from './UserProfileFilterModal';
 import { UserConfirmModal } from './UserConfirmModal';
+import { CustomerProfileTabContent } from './CustomerProfileTabContent';
+import { RiderProfileTabContent } from './RiderProfileTabContent';
+import { ConfirmPasswordModal } from '@/components/admin-mgt/ConfirmPasswordModal';
+import { getApiErrorMessage } from '@/lib/api/errors';
+import { formatUnixDateTime } from '@/services/adminService';
+import {
+  getManagedUser,
+  setManagedUserStatus,
+  deleteManagedUser,
+  managedUserName,
+  isUuid,
+  ROLE_LABELS,
+  STATUS_LABELS,
+  type ManagedRole,
+  type ManagedUser,
+} from '@/services/userService';
 
 interface UserProfileDetailViewProps {
   userId: string;
+  /** 'customer' shows the customer profile tabs (no Boxes), 'rider' the rider tabs; default keeps the owner view */
+  userType?: 'owner' | 'customer' | 'rider';
   onBack: () => void;
   isLightMode?: boolean;
   onSeeMoreActivity?: () => void;
@@ -38,6 +59,7 @@ interface UserProfileDetailViewProps {
 
 export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
   userId,
+  userType = 'owner',
   onBack,
   isLightMode = false,
   onSeeMoreActivity,
@@ -46,14 +68,23 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
   const router = useRouter();
   const { setHeaderActions } = useAdmin();
 
-  const [activeSubTab, setActiveSubTab] = useState<'bookings' | 'boxes' | 'wallet' | 'rewards' | 'referrals' | 'reports'>('bookings');
+  const [activeSubTab, setActiveSubTab] = useState<'bookings' | 'deliveries' | 'boxes' | 'wallet' | 'rewards' | 'referrals' | 'reports'>(
+    userType === 'rider' ? 'deliveries' : 'bookings'
+  );
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tab = params.get('tab')?.toLowerCase();
-      if (tab && ['bookings', 'boxes', 'wallet', 'rewards', 'referrals', 'reports'].includes(tab)) {
-        setActiveSubTab(tab as any);
+      if (tab && ['bookings', 'deliveries', 'boxes', 'wallet', 'rewards', 'referrals', 'reports'].includes(tab)) {
+        if (userType === 'rider') {
+          // Riders have Deliveries instead of Bookings, and no Boxes
+          setActiveSubTab((tab === 'bookings' || tab === 'boxes' ? 'deliveries' : tab) as any);
+        } else {
+          // Customers have no Boxes tab: fall back to Bookings; only riders have Deliveries
+          const fallback = tab === 'deliveries' || (tab === 'boxes' && userType === 'customer');
+          setActiveSubTab((fallback ? 'bookings' : tab) as any);
+        }
       }
     }
   }, []);
@@ -101,7 +132,50 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
     return () => setHeaderActions([]);
   }, [isUserSuspended, setHeaderActions]);
 
+  // Real user from the API (GET /v1/admin/{customers|riders|owners}/{id}). Sample ids like "1" keep the static view.
+  const apiRole: ManagedRole = userType === 'customer' ? 'customer' : userType === 'rider' ? 'rider' : 'box_owner';
+  const [apiUser, setApiUser] = useState<ManagedUser | null>(null);
+  const [apiUserError, setApiUserError] = useState<string | null>(null);
+  const [showPasswordStep, setShowPasswordStep] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isUuid(userId)) return;
+    const controller = new AbortController();
+    getManagedUser(apiRole, userId, controller.signal)
+      .then((u) => {
+        setApiUser(u);
+        setIsUserSuspended(u.account_status === 'suspended');
+      })
+      .catch((err) => !controller.signal.aborted && setApiUserError(getApiErrorMessage(err, 'Could not load this user.')));
+    return () => controller.abort();
+  }, [apiRole, userId]);
+
   const handleConfirmAction = () => {
+    if (apiUser) {
+      if (confirmModal.actionType === 'suspend') {
+        const action = isUserSuspended ? 'reactivate' : 'suspend';
+        setConfirmModal({ isOpen: false, actionType: 'suspend' });
+        setManagedUserStatus(apiRole, apiUser.id, action)
+          .then((res) => {
+            const suspended = res.account_status === 'suspended';
+            setIsUserSuspended(suspended);
+            setApiUser((prev) => (prev ? { ...prev, account_status: suspended ? 'suspended' : 'active' } : prev));
+            showToast(
+              suspended ? 'User suspended' : 'User reactivated',
+              suspended ? 'You successfully suspended selected user' : 'You successfully reactivated selected user',
+              'success'
+            );
+          })
+          .catch((err) => showToast('Action failed', getApiErrorMessage(err, 'Please try again.'), 'danger'));
+      } else {
+        // Delete step 2: SuperAdmin password
+        setConfirmModal({ isOpen: false, actionType: 'delete' });
+        setPasswordError(null);
+        setShowPasswordStep(true);
+      }
+      return;
+    }
     if (confirmModal.actionType === 'suspend') {
       const nextStatus = !isUserSuspended;
       setIsUserSuspended(nextStatus);
@@ -122,20 +196,96 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
     }
   };
 
+  const handleDeleteWithPassword = async (password: string) => {
+    if (!apiUser) return;
+    try {
+      await deleteManagedUser(apiRole, apiUser.id, password);
+      setShowPasswordStep(false);
+      showToast('User deleted', 'You successfully deleted selected user', 'danger');
+      setTimeout(() => router.push('/users'), 1200);
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      setPasswordError(
+        status === 401 ? 'That password is not correct. Please try again.' : getApiErrorMessage(err, 'Could not delete this user.')
+      );
+      throw err;
+    }
+  };
+
+  // Header values: API when loaded, otherwise the sample design values
+  const displayName = apiUser ? managedUserName(apiUser) : 'Aku Cynthia';
+  const statusLabel = apiUser ? STATUS_LABELS[apiUser.account_status] : 'Active';
+  const statusTone =
+    statusLabel === 'Active'
+      ? { bg: 'rgba(16, 185, 129, 0.12)', color: '#10B981' }
+      : statusLabel === 'Suspended'
+        ? { bg: 'rgba(239, 68, 68, 0.12)', color: '#EF4444' }
+        : { bg: 'rgba(245, 158, 11, 0.12)', color: '#F59E0B' };
+  const apiProfile = apiUser?.profiles.find((pr) => pr.role === apiRole) ?? apiUser?.profiles[0];
+
   const cardBg = isLightMode ? '#FFFFFF' : 'transparent';
   const cardBorder = isLightMode ? '1px solid #E5E7EB' : '1px solid rgba(255, 255, 255, 0.08)';
   const textColor = isLightMode ? '#111827' : '#FFFFFF';
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
 
-  // Sub-tabs list matching Figma Image 4 & 5
-  const subTabs = [
-    { id: 'bookings', label: 'Bookings' },
-    { id: 'boxes', label: 'Boxes' },
-    { id: 'wallet', label: 'Wallet' },
-    { id: 'rewards', label: 'Rewards' },
-    { id: 'referrals', label: 'Referrals' },
-    { id: 'reports', label: 'Reports' },
-  ];
+  const isCustomer = userType === 'customer';
+  const isRider = userType === 'rider';
+
+  // Sub-tabs list matching Figma (customer: no Boxes tab; rider: Deliveries, no Bookings/Boxes)
+  const subTabs = isRider
+    ? [
+        { id: 'deliveries', label: 'Deliveries' },
+        { id: 'wallet', label: 'Wallet' },
+        { id: 'rewards', label: 'Rewards' },
+        { id: 'referrals', label: 'Referrals' },
+        { id: 'reports', label: 'Reports' },
+      ]
+    : [
+        { id: 'bookings', label: 'Bookings' },
+        { id: 'boxes', label: 'Boxes' },
+        { id: 'wallet', label: 'Wallet' },
+        { id: 'rewards', label: 'Rewards' },
+        { id: 'referrals', label: 'Referrals' },
+        { id: 'reports', label: 'Reports' },
+      ].filter((tab) => !(isCustomer && tab.id === 'boxes'));
+
+  // Summary cards (rider Figma: Trust score, Completion Rate, Total Deliveries, Avg Delivery Time, Wallet balance)
+  const summaryStats = isRider
+    ? [
+        { label: 'Trust score', value: '89%', change: '+12% today', icon: ShieldCheck },
+        { label: 'Completion Rate', value: '94%', change: '+4% today', icon: RefreshCw },
+        { label: 'Total Deliveries', value: '1,670', change: '+4% today', icon: Bike },
+        { label: 'Avg Delivery Time', value: '3mins', change: '+4% today', icon: Clock },
+        { label: 'Wallet balance', value: '79,860,900', change: '+4%', icon: Coins },
+      ]
+    : [
+        { label: 'Total bookings', value: '7,935', change: '+12% today', icon: Box },
+        { label: 'Success rate', value: '94%', change: '+4% today', icon: TrendingUp },
+        { label: 'Total Spend', value: '₦1,670,000', change: '+4% today', icon: Coins },
+        { label: 'Reward Points', value: '270', change: '+4% today', icon: Gift },
+        { label: 'Wallet balance', value: '79,860,900', change: '+4%', icon: Coins },
+      ];
+
+  // Chart titles (rider Figma: Deliveries tab shows "Usage trend", the other tabs "Activity Chart / Orders over time")
+  const chartLabels = isRider
+    ? {
+        first: activeSubTab === 'deliveries' ? 'Usage trend' : 'Activity Chart',
+        firstSub: activeSubTab === 'deliveries' ? 'Bookings over time' : 'Orders over time',
+        second: 'Earning Trend',
+        secondSub: 'Amount earned',
+        third: 'Delivery efficiency',
+        legendA: 'Completed',
+        legendB: 'Cancelled',
+      }
+    : {
+        first: 'Activity Chart',
+        firstSub: 'Bookings over time',
+        second: 'Spending Trend',
+        secondSub: 'Amount spent',
+        third: 'Booking Types',
+        legendA: 'Delivery',
+        legendB: 'Storage',
+      };
 
   return (
     <div
@@ -176,7 +326,7 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
             <div style={{ position: 'relative' }}>
               <img
                 src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop&q=80"
-                alt="Aku Cynthia"
+                alt={displayName}
                 style={{
                   width: '60px',
                   height: '60px',
@@ -211,20 +361,22 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
                     fontFamily: 'var(--font-outfit), sans-serif',
                   }}
                 >
-                  Aku Cynthia
+                  {displayName}
                 </h2>
-                <span style={{ fontSize: '12px', color: subtextColor }}>#1234567879</span>
+                <span style={{ fontSize: '12px', color: subtextColor }} title={apiUser?.id}>
+                  #{apiUser ? apiUser.id.slice(0, 8).toUpperCase() : '1234567879'}
+                </span>
                 <span
                   style={{
-                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                    color: '#10B981',
+                    backgroundColor: statusTone.bg,
+                    color: statusTone.color,
                     fontSize: '10px',
                     fontWeight: 600,
                     padding: '3px 8px',
                     borderRadius: '6px',
                   }}
                 >
-                  Active
+                  {statusLabel}
                 </span>
                 <span
                   style={{
@@ -240,6 +392,12 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
                 </span>
               </div>
 
+              {apiUserError && (
+                <div role="alert" style={{ fontSize: '11.5px', color: '#F87171', marginTop: '4px' }}>
+                  {apiUserError}
+                </div>
+              )}
+
               {/* Grid of User Metadata with Icons and lighter label / thicker value matching Figma */}
               <div
                 style={{
@@ -253,50 +411,63 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Mail size={14} color={subtextColor} style={{ flexShrink: 0 }} />
                   <span style={{ color: subtextColor, fontWeight: 400 }}>Email: </span>
-                  <span style={{ color: textColor, fontWeight: 600 }}>akucynthia@gmail.com</span>
+                  <span style={{ color: textColor, fontWeight: 600 }}>{apiUser ? apiUser.email || '—' : 'akucynthia@gmail.com'}</span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Phone size={14} color={subtextColor} style={{ flexShrink: 0 }} />
                   <span style={{ color: subtextColor, fontWeight: 400 }}>Phone: </span>
-                  <span style={{ color: textColor, fontWeight: 600 }}>+2347095635637</span>
+                  <span style={{ color: textColor, fontWeight: 600 }}>{apiUser ? apiUser.phone_number || '—' : '+2347095635637'}</span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Users size={14} color={subtextColor} style={{ flexShrink: 0 }} />
                   <span style={{ color: subtextColor, fontWeight: 400 }}>User type: </span>
-                  <span style={{ color: textColor, fontWeight: 600 }}>Customer</span>
+                  <span style={{ color: textColor, fontWeight: 600 }}>
+                    {apiUser && apiUser.profiles.length > 0
+                      ? apiUser.profiles.map((pr) => ROLE_LABELS[pr.role]).join(', ')
+                      : isRider
+                        ? 'Rider'
+                        : 'Customer'}
+                  </span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <MapPin size={14} color={subtextColor} style={{ flexShrink: 0 }} />
                   <span style={{ color: subtextColor, fontWeight: 400 }}>Location: </span>
-                  <span style={{ color: textColor, fontWeight: 600 }}>Nigeria</span>
+                  <span style={{ color: textColor, fontWeight: 600 }}>{apiProfile?.residential_address || 'Nigeria'}</span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Calendar size={14} color={subtextColor} style={{ flexShrink: 0 }} />
                   <span style={{ color: subtextColor, fontWeight: 400 }}>Joined: </span>
-                  <span style={{ color: textColor, fontWeight: 600 }}>Aug 02, 2024 | 11:56 AM</span>
+                  <span style={{ color: textColor, fontWeight: 600 }}>
+                    {apiUser ? formatUnixDateTime(apiUser.created_at) : 'Aug 02, 2024 | 11:56 AM'}
+                  </span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Clock size={14} color={subtextColor} style={{ flexShrink: 0 }} />
-                  <span style={{ color: subtextColor, fontWeight: 400 }}>Last booking: </span>
+                  <span style={{ color: subtextColor, fontWeight: 400 }}>{isRider ? 'Last ride: ' : 'Last booking: '}</span>
                   <span style={{ color: textColor, fontWeight: 600 }}>Aug 02, 2024 | 11:56 AM</span>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <MapPin size={14} color={subtextColor} style={{ flexShrink: 0 }} />
-                  <span style={{ color: subtextColor, fontWeight: 400 }}>Default address: </span>
-                  <span style={{ color: textColor, fontWeight: 600 }}>A5 4567 MyBox locker 232TE6</span>
-                </div>
+                {/* Rider Figma has no Default address / Delivery mode */}
+                {!isRider && (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <MapPin size={14} color={subtextColor} style={{ flexShrink: 0 }} />
+                      <span style={{ color: subtextColor, fontWeight: 400 }}>Default address: </span>
+                      <span style={{ color: textColor, fontWeight: 600 }}>A5 4567 MyBox locker 232TE6</span>
+                    </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Zap size={14} color={subtextColor} style={{ flexShrink: 0 }} />
-                  <span style={{ color: subtextColor, fontWeight: 400 }}>Delivery mode: </span>
-                  <span style={{ color: textColor, fontWeight: 600 }}>Instant</span>
-                </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Zap size={14} color={subtextColor} style={{ flexShrink: 0 }} />
+                      <span style={{ color: subtextColor, fontWeight: 400 }}>Delivery mode: </span>
+                      <span style={{ color: textColor, fontWeight: 600 }}>Instant</span>
+                    </div>
+                  </>
+                )}
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Share2 size={14} color={subtextColor} style={{ flexShrink: 0 }} />
@@ -403,13 +574,7 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
               gap: '12px',
             }}
           >
-            {[
-              { label: 'Total bookings', value: '7,935', change: '+12% today', icon: Box },
-              { label: 'Success rate', value: '94%', change: '+4% today', icon: TrendingUp },
-              { label: 'Total Spend', value: '₦1,670,000', change: '+4% today', icon: Coins },
-              { label: 'Reward Points', value: '270', change: '+4% today', icon: Gift },
-              { label: 'Wallet balance', value: '79,860,900', change: '+4%', icon: Coins },
-            ].map((stat) => {
+            {summaryStats.map((stat) => {
               const Icon = stat.icon;
               return (
                 <div
@@ -457,8 +622,8 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <div>
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: textColor }}>Activity Chart</div>
-                  <div style={{ fontSize: '10px', color: subtextColor }}>Bookings over time</div>
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: textColor }}>{chartLabels.first}</div>
+                  <div style={{ fontSize: '10px', color: subtextColor }}>{chartLabels.firstSub}</div>
                 </div>
                 <span
                   style={{
@@ -549,8 +714,8 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                 <div>
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: textColor }}>Spending Trend</div>
-                  <div style={{ fontSize: '10px', color: subtextColor }}>Amount spent</div>
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: textColor }}>{chartLabels.second}</div>
+                  <div style={{ fontSize: '10px', color: subtextColor }}>{chartLabels.secondSub}</div>
                 </div>
                 <span
                   style={{
@@ -643,13 +808,13 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: textColor }}>Booking Types</div>
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: textColor }}>{chartLabels.third}</div>
                   <div style={{ display: 'flex', gap: '8px', fontSize: '9px', color: subtextColor, marginTop: '2px' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#0D9488' }} /> Delivery
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#0D9488' }} /> {chartLabels.legendA}
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#F5C842' }} /> Storage
+                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#F5C842' }} /> {chartLabels.legendB}
                     </span>
                   </div>
                 </div>
@@ -747,6 +912,19 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
         </div>
 
         {/* 4. Active Tab Stat Cards (Image 1 & 4) */}
+        {/* Customer profile (Figma: customer view profile): stat strip, table and pagination per tab */}
+        {isCustomer && activeSubTab !== 'boxes' && activeSubTab !== 'deliveries' && (
+          <CustomerProfileTabContent key={activeSubTab} activeSubTab={activeSubTab} isLightMode={isLightMode} />
+        )}
+
+        {/* Rider profile (Figma: rider view profile): stat strip, table and pagination per tab */}
+        {isRider && activeSubTab !== 'boxes' && activeSubTab !== 'bookings' && (
+          <RiderProfileTabContent key={activeSubTab} activeSubTab={activeSubTab} isLightMode={isLightMode} />
+        )}
+
+        {/* Owner profile: unchanged */}
+        {!isCustomer && !isRider && (
+          <>
         {activeSubTab === 'bookings' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px' }}>
             {[
@@ -1276,6 +1454,8 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
             </div>
           </div>
         )}
+          </>
+        )}
       </div>
 
       {/* Right Side Section: Activity history matching Figma Image 2 */}
@@ -1563,8 +1743,10 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
       <UserProfileFilterModal
         isOpen={showFilterModal}
         onClose={() => setShowFilterModal(false)}
-        activeSubTab={activeSubTab}
+        // Rider tabs reuse the box owner filters for now (Deliveries uses the Bookings filter)
+        activeSubTab={activeSubTab === 'deliveries' ? 'bookings' : activeSubTab}
         isLightMode={isLightMode}
+        variant={isCustomer ? 'customer' : 'owner'}
         onApplyFilters={(filters) => {
           console.log('Applied filters for', activeSubTab, filters);
         }}
@@ -1574,10 +1756,26 @@ export const UserProfileDetailView: React.FC<UserProfileDetailViewProps> = ({
       <UserConfirmModal
         isOpen={confirmModal.isOpen}
         actionType={confirmModal.actionType}
-        userName="Aku Cynthia"
+        userName={displayName}
         onClose={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
         onConfirm={handleConfirmAction}
         isLightMode={isLightMode}
+      />
+
+      {/* Delete step 2: SuperAdmin password (same pop-up as Delete admin) */}
+      <ConfirmPasswordModal
+        isOpen={showPasswordStep}
+        onClose={() => {
+          setShowPasswordStep(false);
+          setPasswordError(null);
+        }}
+        onConfirm={handleDeleteWithPassword}
+        isLightMode={isLightMode}
+        title="Delete user"
+        itemName={displayName}
+        fallbackName="this user"
+        confirmLabel="Delete user"
+        error={passwordError}
       />
 
       {/* 8. Success / Delete Toast Notification matching Figma Image 4 */}

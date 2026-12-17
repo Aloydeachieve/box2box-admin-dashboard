@@ -9,6 +9,12 @@ interface SelectRoleModalProps {
   onClose: () => void;
   isLightMode?: boolean;
   selectedRoles: string[];
+  /** Choices from the API ({ id, label }). Selections are then ids. Without it the built-in sample list is used. */
+  options?: { id: string; label: string }[];
+  /** Only one choice allowed (picking another replaces it). */
+  single?: boolean;
+  /** Shown when there is nothing to pick. */
+  emptyMessage?: string;
   onSelectRoles: (roles: string[]) => void;
 }
 
@@ -26,6 +32,9 @@ export const SelectRoleModal: React.FC<SelectRoleModalProps> = ({
   isLightMode = false,
   selectedRoles,
   onSelectRoles,
+  options,
+  single = false,
+  emptyMessage = 'Nothing to choose from yet.',
 }) => {
   const [currentSelection, setCurrentSelection] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -47,9 +56,9 @@ export const SelectRoleModal: React.FC<SelectRoleModalProps> = ({
 
   const toggleRole = (role: string) => {
     if (currentSelection.includes(role)) {
-      setCurrentSelection(currentSelection.filter((r) => r !== role));
+      setCurrentSelection(currentSelection.filter((x) => x !== role));
     } else {
-      setCurrentSelection([...currentSelection, role]);
+      setCurrentSelection(single ? [role] : [...currentSelection, role]);
     }
   };
 
@@ -58,8 +67,9 @@ export const SelectRoleModal: React.FC<SelectRoleModalProps> = ({
     onClose();
   };
 
-  const filteredRoles = ROLES.filter((role) =>
-    role.toLowerCase().includes(searchQuery.toLowerCase())
+  const items = options ?? ROLES.map((x) => ({ id: x, label: x }));
+  const filteredRoles = items.filter((x) =>
+    x.label.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -162,7 +172,12 @@ export const SelectRoleModal: React.FC<SelectRoleModalProps> = ({
 
         {/* Checkbox Options List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minHeight: '160px' }}>
-          {filteredRoles.map((role) => {
+          {filteredRoles.length === 0 && (
+            <div style={{ padding: '24px 4px', textAlign: 'center', fontSize: '12.5px', color: subtextColor }}>
+              {searchQuery ? 'No match for your search.' : emptyMessage}
+            </div>
+          )}
+          {filteredRoles.map(({ id: role, label }) => {
             const isChecked = currentSelection.includes(role);
             return (
               <div
@@ -183,7 +198,7 @@ export const SelectRoleModal: React.FC<SelectRoleModalProps> = ({
                     color: isChecked ? textColor : subtextColor,
                   }}
                 >
-                  {role}
+                  {label}
                 </span>
                 <div
                   style={{

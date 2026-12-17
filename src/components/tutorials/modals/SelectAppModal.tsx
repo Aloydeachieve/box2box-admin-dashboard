@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Check } from 'lucide-react';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
 
@@ -22,6 +22,12 @@ export const SelectAppModal: React.FC<SelectAppModalProps> = ({
   isLightMode = false,
 }) => {
   const [tempSelected, setTempSelected] = useState<string[]>(selectedApps);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTempSelected(selectedApps);
+    }
+  }, [isOpen, selectedApps]);
 
   if (!isOpen) return null;
 

@@ -9,6 +9,12 @@ interface SelectBranchModalProps {
   onClose: () => void;
   isLightMode?: boolean;
   selectedBranches: string[];
+  /** Choices from the API ({ id, label }). Selections are then ids. Without it the built-in sample list is used. */
+  options?: { id: string; label: string }[];
+  /** Only one choice allowed (picking another replaces it). */
+  single?: boolean;
+  /** Shown when there is nothing to pick. */
+  emptyMessage?: string;
   onSelectBranches: (branches: string[]) => void;
 }
 
@@ -27,6 +33,9 @@ export const SelectBranchModal: React.FC<SelectBranchModalProps> = ({
   isLightMode = false,
   selectedBranches,
   onSelectBranches,
+  options,
+  single = false,
+  emptyMessage = 'Nothing to choose from yet.',
 }) => {
   const [currentSelection, setCurrentSelection] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -48,9 +57,9 @@ export const SelectBranchModal: React.FC<SelectBranchModalProps> = ({
 
   const toggleBranch = (branch: string) => {
     if (currentSelection.includes(branch)) {
-      setCurrentSelection(currentSelection.filter((b) => b !== branch));
+      setCurrentSelection(currentSelection.filter((x) => x !== branch));
     } else {
-      setCurrentSelection([...currentSelection, branch]);
+      setCurrentSelection(single ? [branch] : [...currentSelection, branch]);
     }
   };
 
@@ -59,8 +68,9 @@ export const SelectBranchModal: React.FC<SelectBranchModalProps> = ({
     onClose();
   };
 
-  const filteredBranches = BRANCH_LOCATIONS.filter((b) =>
-    b.toLowerCase().includes(searchQuery.toLowerCase())
+  const items = options ?? BRANCH_LOCATIONS.map((x) => ({ id: x, label: x }));
+  const filteredBranches = items.filter((x) =>
+    x.label.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -163,7 +173,12 @@ export const SelectBranchModal: React.FC<SelectBranchModalProps> = ({
 
         {/* Checkbox Options List */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minHeight: '180px' }}>
-          {filteredBranches.map((branch) => {
+          {filteredBranches.length === 0 && (
+            <div style={{ padding: '24px 4px', textAlign: 'center', fontSize: '12.5px', color: subtextColor }}>
+              {searchQuery ? 'No match for your search.' : emptyMessage}
+            </div>
+          )}
+          {filteredBranches.map(({ id: branch, label }) => {
             const isChecked = currentSelection.includes(branch);
             return (
               <div
@@ -184,7 +199,7 @@ export const SelectBranchModal: React.FC<SelectBranchModalProps> = ({
                     color: isChecked ? textColor : subtextColor,
                   }}
                 >
-                  {branch}
+                  {label}
                 </span>
                 <div
                   style={{

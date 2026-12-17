@@ -1,5 +1,6 @@
 import React from 'react';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
+import { AuthGuard } from '@/components/auth/AuthGuard';
 
 export const metadata = {
   title: 'Box2Box Admin Dashboard',
@@ -11,5 +12,9 @@ export default function AdminRouteGroupLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  return (
+    <AuthGuard>
+      <DashboardShell>{children}</DashboardShell>
+    </AuthGuard>
+  );
 }

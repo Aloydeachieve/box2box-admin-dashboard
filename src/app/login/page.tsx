@@ -1,25 +1,75 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AuthLayout } from '@/components/auth/AuthLayout';
 import { Mail, Eye, EyeOff } from 'lucide-react';
+import { login } from '@/services/authService';
+import { ApiError, getApiErrorMessage } from '@/lib/api/errors';
+import { DEV_LOGIN_BYPASS, startDevSession, useSession } from '@/lib/auth/session';
+
+/** Keeps ?next=/some/page through the 2FA step, so the admin lands where they were going. */
+function getNextQuery() {
+  if (typeof window === 'undefined') return '';
+  const next = new URLSearchParams(window.location.search).get('next');
+  return next && next.startsWith('/') && !next.startsWith('//') ? `?next=${encodeURIComponent(next)}` : '';
+}
+
+/** The page to open after logging in: ?next= if present, otherwise the dashboard. */
+function getNextPath() {
+  return new URLSearchParams(getNextQuery().slice(1)).get('next') || '/dashboard';
+}
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('superadmin@box2box.ng');
-  const [password, setPassword] = useState('••••••••');
+  const session = useSession();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [justActivated, setJustActivated] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Coming from the invite page (/admin/activate): tell the new admin what to do next.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the address bar
+    setJustActivated(new URLSearchParams(window.location.search).get('activated') === '1');
+  }, []);
+
+  // Already logged in: skip the login page.
+  useEffect(() => {
+    if (session) router.replace(getNextPath());
+  }, [session, router]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+
+    if (!email.trim() && !password) {
+      // DEVELOPMENT ONLY: an empty form skips the API and opens the dashboard (see DEV_LOGIN_BYPASS).
+      // startDevSession() logs in; the "already logged in" effect above then opens the next page.
+      if (startDevSession()) return;
+    }
+    if (!email.trim() || !password) {
+      setError('Enter your email address and password.');
+      return;
+    }
+
     setIsLoading(true);
-    // Proceed to 2FA verification step as shown in Figma flow
-    setTimeout(() => {
-      router.push('/login/2fa');
-    }, 400);
+    try {
+      // Step 1 of 2: email + password → challenge for the 2FA step (POST /v1/admin/auth/login)
+      await login(email, password);
+      // Both cases continue on the 2FA page: it shows the QR setup first when enrollment is required.
+      router.push(`/login/2fa${getNextQuery()}`);
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.status === 401
+          ? 'Incorrect email or password.'
+          : getApiErrorMessage(err, 'Login failed. Please try again.'),
+      );
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -76,7 +126,8 @@ export default function LoginPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <input
                 type="email"
-                required
+                required={!DEV_LOGIN_BYPASS}
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="superadmin@box2box.ng"
@@ -120,7 +171,8 @@ export default function LoginPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <input
                 type={showPassword ? 'text' : 'password'}
-                required
+                required={!DEV_LOGIN_BYPASS}
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 style={{
@@ -152,6 +204,18 @@ export default function LoginPage() {
             </div>
           </div>
 
+          {justActivated && !error && (
+            <p role="status" style={{ margin: 0, fontSize: '13px', color: '#34C759', lineHeight: 1.4 }}>
+              Your account is active. Log in with your email and new password, then set up Google Authenticator.
+            </p>
+          )}
+
+          {error && (
+            <p role="alert" style={{ margin: 0, fontSize: '13px', color: '#F87171', lineHeight: 1.4 }}>
+              {error}
+            </p>
+          )}
+
           {/* Yellow Action Button */}
           <button
             type="submit"
@@ -165,7 +229,8 @@ export default function LoginPage() {
               borderRadius: '10px',
               fontSize: '14px',
               fontWeight: 700,
-              cursor: 'pointer',
+              cursor: isLoading ? 'wait' : 'pointer',
+              opacity: isLoading ? 0.8 : 1,
               marginTop: '8px',
               transition: 'all 0.15s ease',
               display: 'flex',

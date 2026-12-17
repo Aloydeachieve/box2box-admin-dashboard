@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import {
   Search,
   ChevronDown,
@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { LocationModal } from './LocationModal';
+import { useAdminAccess } from '@/lib/auth/permissions';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
 
 import { HeaderActionItem } from '@/components/layout/AdminContext';
@@ -52,6 +53,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   headerExtra,
 }) => {
   const router = useRouter();
+  const access = useAdminAccess();
+  const pathname = usePathname();
+  const isCountriesActive = pathname.startsWith('/countries') || pathname.startsWith('/dashboard/countries');
+  const isTutorialsActive = pathname.startsWith('/tutorials') || pathname.startsWith('/dashboard/tutorials');
   const [selectedLocation, setSelectedLocation] = useState('Location');
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
@@ -333,6 +338,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
           {/* Action Icons from Screenshot 4: World, Video/Movie, Map, Brightness Controller */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {/* Countries, Tutorials and Heat Map are Super Admin only until the backend adds permissions for them */}
+            {access.superAdmin && (
+              <>
             {/* World / Globe Icon (yellow accent outline) - Navigates to Service Countries */}
             <button
               onClick={() => router.push('/countries')}
@@ -341,17 +349,18 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 width: '34px',
                 height: '34px',
                 borderRadius: '50%',
-                backgroundColor: 'transparent',
-                border: '1px solid #F5C842',
-                color: '#F5C842',
+                background: isCountriesActive ? 'var(--admin-selected-menu, #F7DF1E33)' : 'transparent',
+                border: isCountriesActive ? '1.5px solid #DEC91B' : '1px solid #F5C842',
+                color: isCountriesActive ? 'var(--Text-primary, #DEC91B)' : '#F5C842',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
                 padding: 0,
+                transition: 'all 0.15s ease',
               }}
             >
-              <Globe size={16} />
+              <Globe size={16} strokeWidth={isCountriesActive ? 2.4 : 1.75} />
             </button>
 
             {/* Video / Movie Icon - Navigates to Manage Tutorials */}
@@ -362,17 +371,18 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 width: '34px',
                 height: '34px',
                 borderRadius: '50%',
-                backgroundColor: 'transparent',
-                border: '1px solid #F5C842',
-                color: '#F5C842',
+                background: isTutorialsActive ? 'var(--admin-selected-menu, #F7DF1E33)' : 'transparent',
+                border: isTutorialsActive ? '1.5px solid #DEC91B' : '1px solid #F5C842',
+                color: isTutorialsActive ? 'var(--Text-primary, #DEC91B)' : '#F5C842',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
                 padding: 0,
+                transition: 'all 0.15s ease',
               }}
             >
-              <Film size={16} />
+              <Film size={16} strokeWidth={isTutorialsActive ? 2.4 : 1.75} />
             </button>
 
             {/* Map Icon */}
@@ -394,6 +404,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             >
               <Map size={16} />
             </button>
+
+              </>
+            )}
 
             {/* Brightness / Theme Controller: FUNCTIONAL Light / Dark Switch */}
             <button

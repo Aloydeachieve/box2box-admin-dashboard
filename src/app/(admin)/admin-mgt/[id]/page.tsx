@@ -6,7 +6,7 @@ import { AdminDetailView } from '@/components/admin-mgt/AdminDetailView';
 
 export default function AdminDetailPage() {
   const params = useParams();
-  const adminId = typeof params?.id === 'string' ? params.id : 'adm-1';
+  const adminId = typeof params?.id === 'string' ? params.id : '';
 
   return <AdminDetailView adminId={adminId} />;
 }

@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, Plus, Video, X } from 'lucide-react';
+import { useAdmin } from '@/components/layout/AdminContext';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
 import { SelectAppModal } from './modals/SelectAppModal';
 
@@ -10,14 +11,19 @@ interface UploadTutorialViewProps {
   isLightMode?: boolean;
 }
 
-export const UploadTutorialView: React.FC<UploadTutorialViewProps> = ({ isLightMode = false }) => {
+export const UploadTutorialView: React.FC<UploadTutorialViewProps> = ({ isLightMode: propLightMode }) => {
   const router = useRouter();
+  const adminContext = useAdmin();
+  const isLightMode = propLightMode ?? adminContext.isLightMode;
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [selectedApps, setSelectedApps] = useState<string[]>(['Customer App', 'Owner App']);
+  const [selectedApps, setSelectedApps] = useState<string[]>([]);
   const [showAppModal, setShowAppModal] = useState(false);
   const [videoFile, setVideoFile] = useState<string | null>(null);
+
+  const [titleFocused, setTitleFocused] = useState(false);
+  const [descriptionFocused, setDescriptionFocused] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -28,7 +34,10 @@ export const UploadTutorialView: React.FC<UploadTutorialViewProps> = ({ isLightM
     }
   };
 
-  const isValid = title.trim().length > 0 && selectedApps.length > 0;
+  const isTitleFloating = titleFocused || title.length > 0;
+  const isDescriptionFloating = descriptionFocused || description.length > 0;
+  const formattedApps = selectedApps.map((a) => a.replace(' App', '')).join(', ');
+  const isValid = title.trim().length > 0 && description.trim().length > 0 && selectedApps.length > 0;
 
   const handleUploadAndExit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,175 +50,188 @@ export const UploadTutorialView: React.FC<UploadTutorialViewProps> = ({ isLightM
     if (!isValid) return;
     setTitle('');
     setDescription('');
+    setSelectedApps([]);
     setVideoFile(null);
   };
 
+  // Rule 6 & Rule 10 design tokens
   const borderColor = isLightMode ? '#E5E7EB' : 'rgba(255, 255, 255, 0.08)';
-  const cardBg = isLightMode ? '#FFFFFF' : '#141416';
+  const cardBg = isLightMode ? '#FFFFFF' : 'transparent'; // Rule 6: natural transparent container
+  const inputBg = isLightMode ? '#F9FAFB' : '#141416'; // Rule 10: opaque form inputs
   const textColor = isLightMode ? '#111827' : '#FFFFFF';
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
-  const inputBg = isLightMode ? '#F9FAFB' : '#1A1A1E';
+  const yellowColor = '#F5C842';
 
   return (
     <div
       style={{
         display: 'flex',
         flexDirection: 'column',
-        padding: '28px 32px',
         width: '100%',
         boxSizing: 'border-box',
-        backgroundColor: isLightMode ? '#F9FAFB' : '#0B0B0C',
+        backgroundColor: 'transparent',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
       }}
     >
-      {/* Form Container - STRICTLY Left-aligned per user specification */}
-      <div
+      {/* STRICTLY Left-Aligned Form Wrapper matching Figma Image 9 */}
+      <form
+        onSubmit={handleUploadAndExit}
         style={{
           width: '100%',
-          maxWidth: '560px', // Strict left-aligned container
+          maxWidth: '760px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '24px',
+          gap: '20px',
         }}
       >
+        {/* Rule Overview Card - Rule 6 Natural Background */}
         <div
           style={{
             backgroundColor: cardBg,
             border: `1px solid ${borderColor}`,
             borderRadius: '16px',
-            padding: '28px',
+            padding: '24px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '20px',
+            gap: '18px',
           }}
         >
-          <div>
-            <h2 style={{ fontSize: '18px', fontWeight: 600, color: textColor, margin: '0 0 6px 0' }}>
-              Video Details
-            </h2>
-            <p style={{ fontSize: '13px', color: subtextColor, margin: 0 }}>
-              Provide clear information and upload the video asset for the target applications.
-            </p>
-          </div>
+          <h2 style={{ fontSize: '15px', fontWeight: 700, color: textColor, margin: 0 }}>
+            Rule Overview
+          </h2>
 
-          <form style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            {/* Title */}
-            <div>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: subtextColor,
-                  marginBottom: '6px',
-                }}
-              >
-                Title
-              </label>
+          {/* Row 1: Title & Description side by side with floating inside labels (NO external labels, NO textarea) */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            {/* Title Input */}
+            <div
+              style={{
+                height: '54px',
+                backgroundColor: inputBg,
+                border: `1px solid ${titleFocused ? yellowColor : borderColor}`,
+                borderRadius: '8px',
+                padding: '6px 14px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+              }}
+            >
+              {isTitleFloating && (
+                <label style={{ fontSize: '11px', color: subtextColor, lineHeight: 1.1 }}>
+                  Title
+                </label>
+              )}
               <input
                 type="text"
-                placeholder="e.g. How to use Bpts"
+                placeholder={isTitleFloating ? '' : 'Title'}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                onFocus={() => setTitleFocused(true)}
+                onBlur={() => setTitleFocused(false)}
                 style={{
-                  width: '100%',
-                  height: '44px',
-                  backgroundColor: inputBg,
-                  border: `1px solid ${borderColor}`,
-                  borderRadius: '10px',
-                  padding: '0 14px',
-                  fontSize: '14px',
-                  color: textColor,
+                  background: 'transparent',
+                  border: 'none',
                   outline: 'none',
-                  boxSizing: 'border-box',
+                  color: textColor,
+                  fontSize: '13.5px',
+                  fontWeight: isTitleFloating ? 500 : 400,
+                  width: '100%',
+                  padding: 0,
+                  marginTop: isTitleFloating ? '2px' : 0,
                 }}
               />
             </div>
 
-            {/* Description */}
-            <div>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: subtextColor,
-                  marginBottom: '6px',
-                }}
-              >
-                Description
-              </label>
-              <textarea
-                rows={3}
-                placeholder="Brief description of the tutorial video..."
+            {/* Description Input (Single-line input field matching Figma Image 9 & 10) */}
+            <div
+              style={{
+                height: '54px',
+                backgroundColor: inputBg,
+                border: `1px solid ${descriptionFocused ? yellowColor : borderColor}`,
+                borderRadius: '8px',
+                padding: '6px 14px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+              }}
+            >
+              {isDescriptionFloating && (
+                <label style={{ fontSize: '11px', color: subtextColor, lineHeight: 1.1 }}>
+                  Description
+                </label>
+              )}
+              <input
+                type="text"
+                placeholder={isDescriptionFloating ? '' : 'Description'}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+                onFocus={() => setDescriptionFocused(true)}
+                onBlur={() => setDescriptionFocused(false)}
                 style={{
-                  width: '100%',
-                  backgroundColor: inputBg,
-                  border: `1px solid ${borderColor}`,
-                  borderRadius: '10px',
-                  padding: '12px 14px',
-                  fontSize: '14px',
-                  color: textColor,
+                  background: 'transparent',
+                  border: 'none',
                   outline: 'none',
-                  boxSizing: 'border-box',
-                  resize: 'none',
+                  color: textColor,
+                  fontSize: '13.5px',
+                  fontWeight: isDescriptionFloating ? 500 : 400,
+                  width: '100%',
+                  padding: 0,
+                  marginTop: isDescriptionFloating ? '2px' : 0,
                 }}
               />
             </div>
+          </div>
 
-            {/* App Select Dropdown */}
-            <div>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: subtextColor,
-                  marginBottom: '6px',
-                }}
-              >
-                Select App
-              </label>
+          {/* Row 2: Left Column Only (App dropdown + Video upload box aligned cleanly under Title) */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {/* App Selector Input with floating label */}
               <div
                 onClick={() => setShowAppModal(true)}
                 style={{
-                  width: '100%',
-                  height: '44px',
+                  height: '54px',
                   backgroundColor: inputBg,
                   border: `1px solid ${borderColor}`,
-                  borderRadius: '10px',
-                  padding: '0 14px',
-                  fontSize: '14px',
-                  color: textColor,
-                  cursor: 'pointer',
+                  borderRadius: '8px',
+                  padding: '6px 14px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  cursor: 'pointer',
+                  userSelect: 'none',
                   boxSizing: 'border-box',
                 }}
               >
-                <span>{selectedApps.length > 0 ? selectedApps.join(', ') : 'Select App'}</span>
-                <ChevronDown size={16} color={subtextColor} />
+                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0 }}>
+                  {selectedApps.length > 0 ? (
+                    <>
+                      <span style={{ fontSize: '11px', color: subtextColor, lineHeight: 1.1 }}>
+                        App
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '13.5px',
+                          fontWeight: 500,
+                          color: textColor,
+                          marginTop: '2px',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {formattedApps}
+                      </span>
+                    </>
+                  ) : (
+                    <span style={{ fontSize: '13.5px', color: subtextColor }}>App</span>
+                  )}
+                </div>
+                <ChevronDown size={16} color={subtextColor} style={{ flexShrink: 0 }} />
               </div>
-            </div>
 
-            {/* Video File Dropzone */}
-            <div>
-              <label
-                style={{
-                  display: 'block',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: subtextColor,
-                  marginBottom: '6px',
-                }}
-              >
-                Upload video
-              </label>
-
+              {/* Hidden file input */}
               <input
                 ref={fileInputRef}
                 type="file"
@@ -218,53 +240,65 @@ export const UploadTutorialView: React.FC<UploadTutorialViewProps> = ({ isLightM
                 style={{ display: 'none' }}
               />
 
+              {/* Video Dropzone Box matching Figma Image 9 */}
               {videoFile ? (
                 <div
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '14px 16px',
+                    position: 'relative',
+                    height: '185px',
                     borderRadius: '10px',
-                    backgroundColor: inputBg,
+                    backgroundColor: isLightMode ? '#F3F4F6' : '#26262A',
                     border: `1px solid ${borderColor}`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px',
+                    padding: '16px',
+                    boxSizing: 'border-box',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Video size={18} color="#F5C842" />
-                    <span style={{ fontSize: '13px', fontWeight: 500, color: textColor }}>
-                      {videoFile}
-                    </span>
-                  </div>
+                  <Video size={28} color="#F5C842" />
+                  <span style={{ fontSize: '13px', fontWeight: 500, color: textColor, textAlign: 'center', wordBreak: 'break-word' }}>
+                    {videoFile}
+                  </span>
                   <button
                     type="button"
                     onClick={() => setVideoFile(null)}
+                    title="Remove video"
                     style={{
-                      background: 'none',
+                      position: 'absolute',
+                      top: '-8px',
+                      right: '-8px',
+                      width: '24px',
+                      height: '24px',
+                      borderRadius: '50%',
+                      backgroundColor: '#FFFFFF',
                       border: 'none',
-                      color: subtextColor,
+                      color: '#000000',
                       cursor: 'pointer',
-                      padding: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
                     }}
                   >
-                    <X size={16} />
+                    <X size={13} strokeWidth={2.5} />
                   </button>
                 </div>
               ) : (
                 <div
                   onClick={() => fileInputRef.current?.click()}
                   style={{
-                    height: '140px',
-                    border: `1.5px dashed ${borderColor}`,
-                    borderRadius: '12px',
-                    backgroundColor: inputBg,
+                    height: '185px',
+                    borderRadius: '10px',
+                    backgroundColor: isLightMode ? '#E5E7EB' : '#323236',
+                    border: `1px solid ${borderColor}`,
                     display: 'flex',
-                    flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: 'pointer',
-                    gap: '10px',
-                    transition: 'border-color 0.2s',
+                    transition: 'opacity 0.15s',
                   }}
                 >
                   <div
@@ -272,77 +306,76 @@ export const UploadTutorialView: React.FC<UploadTutorialViewProps> = ({ isLightM
                       width: '36px',
                       height: '36px',
                       borderRadius: '50%',
-                      backgroundColor: 'rgba(245, 200, 66, 0.1)',
+                      backgroundColor: isLightMode ? '#D1D5DB' : '#222225',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#F5C842',
+                      color: isLightMode ? '#4B5563' : '#9CA3AF',
                     }}
                   >
-                    <Plus size={20} strokeWidth={2.5} />
-                  </div>
-                  <div style={{ fontSize: '13px', color: subtextColor }}>
-                    Upload video (MP4, max 50MB)
+                    <Plus size={18} strokeWidth={2} />
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Action Buttons with Rule 5 Form Inactive State & Rule 2 Pulsing Badge */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '12px' }}>
-              <button
-                type="button"
-                disabled={!isValid}
-                onClick={handleUploadAndExit}
-                style={{
-                  flex: 1,
-                  height: '44px',
-                  borderRadius: '10px',
-                  backgroundColor: isValid ? '#F5C842' : '#352F17',
-                  border: 'none',
-                  color: isValid ? '#000000' : '#736B42',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  cursor: isValid ? 'pointer' : 'not-allowed',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  transition: 'background-color 0.2s',
-                }}
-              >
-                <span>Upload & exit</span>
-                <Box2BoxPulsingBadge size={14} inverted={false} />
-              </button>
-
-              <button
-                type="button"
-                disabled={!isValid}
-                onClick={handleUploadAndContinue}
-                style={{
-                  flex: 1,
-                  height: '44px',
-                  borderRadius: '10px',
-                  backgroundColor: isValid ? '#F5C842' : '#352F17',
-                  border: 'none',
-                  color: isValid ? '#000000' : '#736B42',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  cursor: isValid ? 'pointer' : 'not-allowed',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  transition: 'background-color 0.2s',
-                }}
-              >
-                <span>Upload & continue</span>
-                <Box2BoxPulsingBadge size={14} inverted={false} />
-              </button>
-            </div>
-          </form>
+            {/* Right half column intentionally empty */}
+            <div />
+          </div>
         </div>
-      </div>
+
+        {/* Action Buttons OUTSIDE and directly BELOW container, left-aligned (Rule 5 & Rule 2 & Figma Image 9) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <button
+            type="submit"
+            disabled={!isValid}
+            style={{
+              height: '42px',
+              padding: '0 22px',
+              borderRadius: '8px',
+              backgroundColor: isValid ? '#F5C842' : '#352F17',
+              border: 'none',
+              color: isValid ? '#000000' : '#736B42',
+              fontSize: '13.5px',
+              fontWeight: 600,
+              cursor: isValid ? 'pointer' : 'not-allowed',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              transition: 'background-color 0.2s',
+            }}
+          >
+            <span>Upload &amp; exit</span>
+            <Box2BoxPulsingBadge size={14} inverted={false} />
+          </button>
+
+          <button
+            type="button"
+            disabled={!isValid}
+            onClick={handleUploadAndContinue}
+            style={{
+              height: '42px',
+              padding: '0 22px',
+              borderRadius: '8px',
+              backgroundColor: isValid ? '#F5C842' : '#352F17',
+              border: 'none',
+              color: isValid ? '#000000' : '#736B42',
+              fontSize: '13.5px',
+              fontWeight: 600,
+              cursor: isValid ? 'pointer' : 'not-allowed',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              transition: 'background-color 0.2s',
+            }}
+          >
+            <span>Upload &amp; continue</span>
+            <Box2BoxPulsingBadge size={14} inverted={false} />
+          </button>
+        </div>
+      </form>
 
       {/* Select App Modal */}
       <SelectAppModal

@@ -57,11 +57,53 @@ const TAB_CONFIGS: Record<SubTabType, FilterConfig> = {
 
 const DURATION_OPTIONS = ['Today', 'Last 7 days', 'Last 30 days', 'Last 90 days', 'Custom'];
 
+// Customer profile filters (Figma: Filter - Bookings / wallet / rewards / Referrals / Report)
+const CUSTOMER_TAB_CONFIGS: Partial<Record<SubTabType, FilterConfig>> = {
+  bookings: {
+    tabs: ['Status', 'Type', 'Duration'],
+    checkboxOptions: {
+      Status: ['All', 'In progress', 'Delivered', 'Stored'],
+      Type: ['All', 'Delivery', 'Storage'],
+    },
+  },
+  wallet: {
+    tabs: ['Method', 'Type', 'Duration'],
+    checkboxOptions: {
+      Method: ['All', 'Card', 'Bank transfer', 'Wallet balance'],
+      Type: ['All', 'Deposit', 'Booking fee'],
+    },
+  },
+  rewards: {
+    tabs: ['Type', 'Duration'],
+    checkboxOptions: {
+      Type: ['All', 'Earned', 'Spent', 'Badges'],
+    },
+  },
+  referrals: {
+    tabs: ['User type', 'Status', 'Duration'],
+    checkboxOptions: {
+      'User type': ['All', 'Customer', 'Rider', 'Box owner'],
+      Status: ['All', 'Active', 'Inactive', 'High value'],
+    },
+  },
+  reports: {
+    tabs: ['Report type', 'Status', 'Duration'],
+    checkboxOptions: {
+      'Report type': ['All', 'Cleanliness', 'Theft', 'Parcel mishandling', 'Payment'],
+      Status: ['All', 'Pending', 'In progress', 'Resolved'],
+    },
+  },
+};
+
+const CUSTOMER_DURATION_OPTIONS = ['Today', 'Last 7 days', 'Last 30 days', 'Last 60 days', 'Custom'];
+
 interface UserProfileFilterModalProps {
   isOpen: boolean;
   onClose: () => void;
   activeSubTab: SubTabType;
   isLightMode?: boolean;
+  /** 'customer' uses the customer profile filters; default keeps the owner filters unchanged */
+  variant?: 'owner' | 'customer';
   onApplyFilters?: (filters: { selections: Record<string, string[]>; duration: string }) => void;
 }
 
@@ -70,9 +112,13 @@ export const UserProfileFilterModal: React.FC<UserProfileFilterModalProps> = ({
   onClose,
   activeSubTab,
   isLightMode = false,
+  variant = 'owner',
   onApplyFilters,
 }) => {
-  const config = TAB_CONFIGS[activeSubTab] || TAB_CONFIGS.bookings;
+  const isCustomer = variant === 'customer';
+  const config =
+    (isCustomer ? CUSTOMER_TAB_CONFIGS[activeSubTab] : TAB_CONFIGS[activeSubTab]) || TAB_CONFIGS.bookings;
+  const durationOptions = isCustomer ? CUSTOMER_DURATION_OPTIONS : DURATION_OPTIONS;
   const [activeTabName, setActiveTabName] = useState<string>(config.tabs[0]);
   const [selectedDuration, setSelectedDuration] = useState<string>('Today');
 
@@ -91,7 +137,7 @@ export const UserProfileFilterModal: React.FC<UserProfileFilterModalProps> = ({
       setCheckboxSelections(initialSelections);
       setSelectedDuration('Today');
     }
-  }, [isOpen, activeSubTab]);
+  }, [isOpen, activeSubTab, variant]);
 
   if (!isOpen) return null;
 
@@ -251,7 +297,7 @@ export const UserProfileFilterModal: React.FC<UserProfileFilterModalProps> = ({
         <div style={{ minHeight: '160px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {activeTabName === 'Duration' ? (
             /* Duration Radio Options */
-            DURATION_OPTIONS.map((dur) => {
+            durationOptions.map((dur) => {
               const isSelected = selectedDuration === dur;
               return (
                 <div

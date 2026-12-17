@@ -3,34 +3,56 @@
 import React, { useState } from 'react';
 import { X, Eye, EyeOff } from 'lucide-react';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
+import { getApiErrorMessage } from '@/lib/api/errors';
 
 interface UpdatePasswordModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
+  /** Saves the new password (API). Throw to keep the pop-up open and show the error. */
+  onSubmit?: (currentPassword: string, newPassword: string) => Promise<void>;
   isLightMode?: boolean;
 }
 
-export const UpdatePasswordModal: React.FC<UpdatePasswordModalProps> = ({
-  isOpen,
+export const UpdatePasswordModal: React.FC<UpdatePasswordModalProps> = (props) => {
+  if (!props.isOpen) return null;
+  // Mounted fresh each time it opens, so the boxes always start empty
+  return <UpdatePasswordModalBody {...props} />;
+};
+
+const UpdatePasswordModalBody: React.FC<UpdatePasswordModalProps> = ({
   onClose,
   onSuccess,
+  onSubmit,
   isLightMode = false,
 }) => {
-  const [currentPassword, setCurrentPassword] = useState('123456');
-  const [newPassword, setNewPassword] = useState('123456');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!isOpen) return null;
+  const isValid = currentPassword.trim().length > 0 && newPassword.trim().length > 0 && !isSaving;
 
-  const isValid = currentPassword.trim().length > 0 && newPassword.trim().length > 0;
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isValid) return;
-    if (onSuccess) onSuccess();
-    onClose();
+    setError(null);
+    setIsSaving(true);
+    try {
+      if (onSubmit) await onSubmit(currentPassword, newPassword);
+      if (onSuccess) onSuccess();
+      onClose();
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      setError(
+        status === 401
+          ? 'Your current password is not correct.'
+          : getApiErrorMessage(err, 'Could not update your password. Please try again.'),
+      );
+      setIsSaving(false);
+    }
   };
 
   const bg = isLightMode ? '#FFFFFF' : '#141416';
@@ -210,6 +232,12 @@ export const UpdatePasswordModal: React.FC<UpdatePasswordModalProps> = ({
             </div>
           </div>
 
+          {error && (
+            <p role="alert" style={{ margin: 0, fontSize: '12.5px', color: '#F87171', lineHeight: 1.4 }}>
+              {error}
+            </p>
+          )}
+
           {/* Action Buttons */}
           <div
             style={{
@@ -256,7 +284,7 @@ export const UpdatePasswordModal: React.FC<UpdatePasswordModalProps> = ({
                 transition: 'background-color 0.2s',
               }}
             >
-              <span>Update password</span>
+              <span>{isSaving ? 'Updating…' : 'Update password'}</span>
               <Box2BoxPulsingBadge size={14} inverted={false} />
             </button>
           </div>

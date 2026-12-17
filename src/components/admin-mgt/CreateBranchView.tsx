@@ -7,6 +7,9 @@ import { useAdmin } from '@/components/layout/AdminContext';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
 import { ToastNotification } from '@/components/common/ToastNotification';
 import { SelectLocationModal, LocationModalMode } from './modals/SelectLocationModal';
+import { createBranch } from '@/services/branchService';
+import type { GeoPlace } from '@/services/geographyService';
+import { getApiErrorMessage } from '@/lib/api/errors';
 
 export const CreateBranchView: React.FC = () => {
   const router = useRouter();
@@ -18,6 +21,11 @@ export const CreateBranchView: React.FC = () => {
   const [country, setCountry] = useState('');
   const [state, setState] = useState('');
   const [city, setCity] = useState('');
+  // API ids for the picked location (POST /v1/admin/branches needs country_id, state_id, area_id)
+  const [countryPlace, setCountryPlace] = useState<GeoPlace | null>(null);
+  const [statePlace, setStatePlace] = useState<GeoPlace | null>(null);
+  const [cityPlace, setCityPlace] = useState<GeoPlace | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Location Modal State
   const [modalMode, setModalMode] = useState<LocationModalMode>('country');
@@ -34,9 +42,10 @@ export const CreateBranchView: React.FC = () => {
   const isFormValid =
     branchName.trim().length > 0 &&
     address.trim().length > 0 &&
-    country.trim().length > 0 &&
-    state.trim().length > 0 &&
-    city.trim().length > 0;
+    !!countryPlace &&
+    !!statePlace &&
+    !!cityPlace &&
+    !isSaving;
 
   // Design Tokens (Rule 6: Zero Extra Contrast & Natural Background)
   const borderColor = isLightMode ? '#E5E7EB' : 'rgba(255, 255, 255, 0.08)';
@@ -60,30 +69,57 @@ export const CreateBranchView: React.FC = () => {
     }
   };
 
-  const handleSaveAndExit = () => {
-    if (!isFormValid) return;
-    setToast({
-      type: 'success',
-      title: 'Branch Created',
-      message: `${branchName} has been successfully created`,
-    });
-    setTimeout(() => {
-      router.push('/admin-mgt');
-    }, 1200);
-  };
-
-  const handleSaveAndContinue = () => {
-    if (!isFormValid) return;
-    setToast({
-      type: 'success',
-      title: 'Branch Saved',
-      message: `${branchName} saved. Ready for next entry.`,
-    });
+  const resetForm = () => {
     setBranchName('');
     setAddress('');
     setCountry('');
     setState('');
     setCity('');
+    setCountryPlace(null);
+    setStatePlace(null);
+    setCityPlace(null);
+  };
+
+  /** Creates the branch. Returns true when the API accepted it. */
+  const saveBranch = async () => {
+    if (!isFormValid || !countryPlace || !statePlace || !cityPlace) return false;
+    setIsSaving(true);
+    try {
+      const created = await createBranch({
+        name: branchName.trim(),
+        address: address.trim(),
+        country_id: countryPlace.id,
+        state_id: statePlace.id,
+        area_id: cityPlace.id,
+      });
+      setToast({
+        type: 'success',
+        title: 'Branch Created',
+        message: `${created.name} has been successfully created`,
+      });
+      return true;
+    } catch (err) {
+      setToast({
+        type: 'unavailable',
+        title: 'Branch not created',
+        message: getApiErrorMessage(err, 'Could not create the branch. Please try again.'),
+      });
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveAndExit = async () => {
+    if (await saveBranch()) {
+      setTimeout(() => {
+        router.push('/admin-mgt?tab=branches');
+      }, 1200);
+    }
+  };
+
+  const handleSaveAndContinue = async () => {
+    if (await saveBranch()) resetForm();
   };
 
   return (
@@ -308,8 +344,8 @@ export const CreateBranchView: React.FC = () => {
             transition: 'all 0.15s ease',
           }}
         >
-          <span>Save & Exit</span>
-          {isFormValid && <Box2BoxPulsingBadge size={14} inverted={false} />}
+          <span>{isSaving ? 'Saving…' : 'Save & Exit'}</span>
+          <Box2BoxPulsingBadge size={14} inverted={false} />
         </button>
 
         {/* Save & Continue Button */}
@@ -348,6 +384,11 @@ export const CreateBranchView: React.FC = () => {
           if (c !== undefined) setCountry(c);
           if (s !== undefined) setState(s);
           if (ci !== undefined) setCity(ci);
+        }}
+        onSelectPlace={({ country: c, state: s, city: ci }) => {
+          if (c !== undefined) setCountryPlace(c);
+          if (s !== undefined) setStatePlace(s);
+          if (ci !== undefined) setCityPlace(ci);
         }}
       />
     </div>

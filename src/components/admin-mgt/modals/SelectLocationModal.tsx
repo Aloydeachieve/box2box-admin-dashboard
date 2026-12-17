@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Search } from 'lucide-react';
+import { listCountries, listStates, listAreas, type GeoPlace } from '@/services/geographyService';
+import { getApiErrorMessage } from '@/lib/api/errors';
 
 export type LocationModalMode = 'country' | 'state' | 'city';
 
@@ -14,47 +16,81 @@ interface SelectLocationModalProps {
   selectedState?: string;
   selectedCity?: string;
   onSelect: (data: { country?: string; state?: string; city?: string }) => void;
+  /** Same choice with the API ids (needed to save a branch). null clears that level. */
+  onSelectPlace?: (data: { country?: GeoPlace | null; state?: GeoPlace | null; city?: GeoPlace | null }) => void;
 }
 
-const COUNTRIES = [{ name: 'Nigeria', flag: '🇳🇬' }];
+/** "NG" → 🇳🇬 */
+const flagFromIso = (iso: string | null) =>
+  iso && iso.length === 2
+    ? String.fromCodePoint(...iso.toUpperCase().split('').map((ch) => 0x1f1a5 + ch.charCodeAt(0)))
+    : '🏳️';
 
-const STATE_CITY_MAP: Record<string, string[]> = {
-  Lagos: ['All', 'Ikeja', 'Victoria Island', 'Lekki', 'Apapa', 'Yaba', 'Ikoyi', 'Maryland'],
-  Anambra: ['All', 'Awka', 'Onitsha', 'Nnewi', 'Ekwulobia'],
-  Abuja: ['All', 'Wuse II', 'Garki', 'Maitama', 'Asokoro', 'Gwarinpa'],
-  Rivers: ['All', 'Port Harcourt', 'Obio-Akpor'],
-  Kano: ['All', 'Kano City', 'Fagge', 'Dala'],
-  Oyo: ['All', 'Ibadan', 'Ogbomosho', 'Oyo Town'],
-  Enugu: ['All', 'Enugu North', 'Nsukka', 'Enugu South'],
-};
-
-const ALL_STATES = ['All', 'Lagos', 'Abuja', 'Anambra', 'Rivers', 'Kano', 'Oyo', 'Enugu'];
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 export const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
   isOpen,
   onClose,
   isLightMode = false,
   initialMode = 'country',
-  selectedCountry = 'Nigeria',
+  selectedCountry = '',
   selectedState = '',
   selectedCity = '',
   onSelect,
+  onSelectPlace,
 }) => {
   const [activeTab, setActiveTab] = useState<LocationModalMode>(initialMode);
   const [searchQuery, setSearchQuery] = useState('');
-  const [country, setCountry] = useState(selectedCountry || 'Nigeria');
-  const [state, setState] = useState(selectedState || '');
-  const [city, setCity] = useState(selectedCity || '');
 
+  // Lists from the API (GET /v1/countries, /countries/{id}/states, /states/{id}/areas)
+  const [countries, setCountries] = useState<GeoPlace[]>([]);
+  const [states, setStates] = useState<GeoPlace[]>([]);
+  const [areas, setAreas] = useState<GeoPlace[]>([]);
+  const [country, setCountry] = useState<GeoPlace | null>(null);
+  const [state, setState] = useState<GeoPlace | null>(null);
+  const [city, setCity] = useState<GeoPlace | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // On open: load the lists and re-select what the form already shows (matched by name)
   useEffect(() => {
-    if (isOpen) {
-      setActiveTab(initialMode);
-      setSearchQuery('');
-      if (selectedCountry) setCountry(selectedCountry);
-      if (selectedState) setState(selectedState);
-      if (selectedCity) setCity(selectedCity);
-    }
-  }, [isOpen, initialMode, selectedCountry, selectedState, selectedCity]);
+    if (!isOpen) return;
+    let cancelled = false;
+    setActiveTab(initialMode);
+    setSearchQuery('');
+    setLoadError(null);
+    setLoading(true);
+    (async () => {
+      try {
+        const cs = await listCountries();
+        if (cancelled) return;
+        setCountries(cs);
+        const c = cs.find((x) => sameName(x.name, selectedCountry)) ?? null;
+        setCountry(c);
+        if (!c) { setStates([]); setState(null); setAreas([]); setCity(null); return; }
+        const ss = await listStates(c.id);
+        if (cancelled) return;
+        setStates(ss);
+        const st = ss.find((x) => sameName(x.name, selectedState)) ?? null;
+        setState(st);
+        if (!st) { setAreas([]); setCity(null); return; }
+        const as = await listAreas(st.id);
+        if (cancelled) return;
+        setAreas(as);
+        setCity(as.find((x) => sameName(x.name, selectedCity)) ?? null);
+      } catch (err) {
+        if (!cancelled) setLoadError(getApiErrorMessage(err, 'Could not load locations.'));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Runs only when the modal opens: picks made inside it update the form props,
+    // and re-running then would reset the tab and reload the lists.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -64,58 +100,72 @@ export const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
   const yellowColor = '#F5C842';
 
-  // Compute available cities based on currently selected state
-  const getAvailableCities = () => {
-    if (state && STATE_CITY_MAP[state]) {
-      return STATE_CITY_MAP[state];
-    }
-    // Default list
-    return [
-      'All',
-      'Awka',
-      'Ikeja',
-      'Victoria Island',
-      'Lekki',
-      'Onitsha',
-      'Wuse II',
-      'Port Harcourt',
-      'Kano City',
-      'Ibadan',
-    ];
-  };
-
-  const getFilteredItems = () => {
+  const getFilteredItems = (): GeoPlace[] => {
     const q = searchQuery.toLowerCase();
-    if (activeTab === 'country') {
-      return COUNTRIES.filter((c) => c.name.toLowerCase().includes(q));
-    }
-    if (activeTab === 'state') {
-      return ALL_STATES.filter((s) => s.toLowerCase().includes(q));
-    }
-    return getAvailableCities().filter((c) => c.toLowerCase().includes(q));
+    const list = activeTab === 'country' ? countries : activeTab === 'state' ? states : areas;
+    return list.filter((x) => x.name.toLowerCase().includes(q));
   };
 
-  const handleSelectCountry = (cName: string) => {
-    setCountry(cName);
-    onSelect({ country: cName });
+  const loadNext = async (fn: () => Promise<GeoPlace[]>, set: (l: GeoPlace[]) => void) => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      set(await fn());
+    } catch (err) {
+      set([]);
+      setLoadError(getApiErrorMessage(err, 'Could not load locations.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSelectCountry = (c: GeoPlace) => {
+    setCountry(c);
+    setState(null);
+    setCity(null);
+    setAreas([]);
+    onSelect({ country: c.name, state: '', city: '' });
+    onSelectPlace?.({ country: c, state: null, city: null });
     // Advance smoothly to state tab matching Figma Image 2 flow
     setActiveTab('state');
     setSearchQuery('');
+    void loadNext(() => listStates(c.id), setStates);
   };
 
-  const handleSelectState = (sName: string) => {
-    setState(sName);
-    onSelect({ state: sName });
+  const handleSelectState = (st: GeoPlace) => {
+    setState(st);
+    setCity(null);
+    onSelect({ state: st.name, city: '' });
+    onSelectPlace?.({ state: st, city: null });
     // Advance smoothly to city tab matching Figma Image 2 flow
     setActiveTab('city');
     setSearchQuery('');
+    void loadNext(() => listAreas(st.id), setAreas);
   };
 
-  const handleSelectCity = (cName: string) => {
-    setCity(cName);
-    onSelect({ city: cName });
+  const handleSelectCity = (a: GeoPlace) => {
+    setCity(a);
+    onSelect({ city: a.name });
+    onSelectPlace?.({ city: a });
     onClose();
   };
+
+  // Message shown when the current tab has nothing to pick
+  const emptyMessage = loading
+    ? 'Loading…'
+    : loadError
+      ? loadError
+      : activeTab === 'state' && !country
+        ? 'Select a country first.'
+        : activeTab === 'city' && !state
+          ? 'Select a state first.'
+          : searchQuery
+            ? 'No match for your search.'
+            : activeTab === 'city'
+              ? 'No cities have been added for this state yet.'
+              : activeTab === 'state'
+                ? 'No states have been added for this country yet.'
+                : 'No countries available.';
 
   const filteredItems = getFilteredItems();
 
@@ -282,13 +332,19 @@ export const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
             paddingRight: '4px',
           }}
         >
+          {filteredItems.length === 0 && (
+            <div style={{ padding: '24px 4px', textAlign: 'center', fontSize: '12.5px', color: subtextColor }}>
+              {emptyMessage}
+            </div>
+          )}
+
           {activeTab === 'country' &&
-            (filteredItems as typeof COUNTRIES).map((c) => {
-              const isSelected = country.toLowerCase() === c.name.toLowerCase();
+            filteredItems.map((c) => {
+              const isSelected = country?.id === c.id;
               return (
                 <div
-                  key={c.name}
-                  onClick={() => handleSelectCountry(c.name)}
+                  key={c.id}
+                  onClick={() => handleSelectCountry(c)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -298,7 +354,7 @@ export const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '16px' }}>{c.flag}</span>
+                    <span style={{ fontSize: '16px' }}>{flagFromIso(c.iso_code)}</span>
                     <span
                       style={{
                         fontSize: '13.5px',
@@ -339,11 +395,11 @@ export const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
             })}
 
           {activeTab === 'state' &&
-            (filteredItems as string[]).map((s) => {
-              const isSelected = state.toLowerCase() === s.toLowerCase();
+            filteredItems.map((s) => {
+              const isSelected = state?.id === s.id;
               return (
                 <div
-                  key={s}
+                  key={s.id}
                   onClick={() => handleSelectState(s)}
                   style={{
                     display: 'flex',
@@ -360,7 +416,7 @@ export const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
                       color: isSelected ? textColor : subtextColor,
                     }}
                   >
-                    {s}
+                    {s.name}
                   </span>
 
                   {/* Circular Radio on Far Right */}
@@ -392,11 +448,11 @@ export const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
             })}
 
           {activeTab === 'city' &&
-            (filteredItems as string[]).map((c) => {
-              const isSelected = city.toLowerCase() === c.toLowerCase();
+            filteredItems.map((c) => {
+              const isSelected = city?.id === c.id;
               return (
                 <div
-                  key={c}
+                  key={c.id}
                   onClick={() => handleSelectCity(c)}
                   style={{
                     display: 'flex',
@@ -413,7 +469,7 @@ export const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
                       color: isSelected ? textColor : subtextColor,
                     }}
                   >
-                    {c}
+                    {c.name}
                   </span>
 
                   {/* Circular Radio on Far Right */}

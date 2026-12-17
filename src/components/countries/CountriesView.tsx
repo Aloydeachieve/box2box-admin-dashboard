@@ -1,17 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Search, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useAdmin } from '@/components/layout/AdminContext';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
 import { NewCountryModal } from './modals/NewCountryModal';
+import { CountryFlag } from './CountryFlag';
 
 interface ServiceCountry {
   id: string;
   name: string;
-  flag: string;
   users: number;
   share: string;
   addedBy: string;
+  addedAt: string;
   serviceStatus: boolean;
   allowIntake: boolean;
 }
@@ -20,50 +22,50 @@ const INITIAL_COUNTRIES: ServiceCountry[] = [
   {
     id: 'cnt-1',
     name: 'Nigeria',
-    flag: '🇳🇬',
     users: 124500,
     share: '56%',
     addedBy: 'Aku Cynthia',
+    addedAt: 'Jun 12, 2024 | 11:15 AM',
     serviceStatus: true,
     allowIntake: true,
   },
   {
     id: 'cnt-2',
-    name: 'Ghana',
-    flag: '🇬🇭',
+    name: 'Algeria',
     users: 45200,
     share: '20%',
     addedBy: 'Stephanie',
+    addedAt: 'Jun 12, 2024 | 11:15 AM',
     serviceStatus: true,
     allowIntake: true,
   },
   {
     id: 'cnt-3',
-    name: 'Kenya',
-    flag: '🇰🇪',
+    name: 'Ghana',
     users: 28100,
     share: '13%',
     addedBy: 'Aku Cynthia',
+    addedAt: 'Jun 12, 2024 | 11:15 AM',
     serviceStatus: true,
     allowIntake: false,
   },
   {
     id: 'cnt-4',
-    name: 'South Africa',
-    flag: '🇿🇦',
+    name: 'Kenya',
     users: 14900,
     share: '7%',
     addedBy: 'Admin',
+    addedAt: 'Jun 12, 2024 | 11:15 AM',
     serviceStatus: true,
     allowIntake: true,
   },
   {
     id: 'cnt-5',
     name: 'United Kingdom',
-    flag: '🇬🇧',
     users: 6300,
     share: '3%',
     addedBy: 'Aku Cynthia',
+    addedAt: 'Jun 12, 2024 | 11:15 AM',
     serviceStatus: false,
     allowIntake: false,
   },
@@ -73,12 +75,14 @@ interface CountriesViewProps {
   isLightMode?: boolean;
 }
 
-export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = false }) => {
+export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode: propLightMode }) => {
+  const adminContext = useAdmin();
+  const isLightMode = propLightMode ?? adminContext.isLightMode;
+
   const [countries, setCountries] = useState<ServiceCountry[]>(INITIAL_COUNTRIES);
   const [searchQuery, setSearchQuery] = useState('');
   const [showNewModal, setShowNewModal] = useState(false);
 
-  // Toggle handlers
   const handleToggleServiceStatus = (id: string) => {
     setCountries((prev) =>
       prev.map((c) => (c.id === id ? { ...c, serviceStatus: !c.serviceStatus } : c))
@@ -91,14 +95,14 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
     );
   };
 
-  const handleAddCountries = (newItems: { name: string; flag: string }[]) => {
+  const handleAddCountries = (newItems: { name: string }[]) => {
     const created: ServiceCountry[] = newItems.map((item, idx) => ({
       id: `cnt-${Date.now()}-${idx}`,
       name: item.name,
-      flag: item.flag,
       users: 0,
       share: '0%',
       addedBy: 'Aku Cynthia',
+      addedAt: 'Nov 30, 2026 | 11:15 AM',
       serviceStatus: true,
       allowIntake: true,
     }));
@@ -109,8 +113,9 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
     c.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // Rule 6: Zero Extra Contrast & Natural Background
   const borderColor = isLightMode ? '#E5E7EB' : 'rgba(255, 255, 255, 0.08)';
-  const cardBg = isLightMode ? '#FFFFFF' : '#141416';
+  const cardBg = isLightMode ? '#FFFFFF' : 'transparent';
   const textColor = isLightMode ? '#111827' : '#FFFFFF';
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
 
@@ -119,94 +124,95 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '24px',
-        padding: '24px 32px',
+        gap: '22px',
         width: '100%',
         boxSizing: 'border-box',
-        backgroundColor: isLightMode ? '#F9FAFB' : '#0B0B0C',
+        backgroundColor: 'transparent',
         color: textColor,
         fontFamily: 'var(--font-outfit), sans-serif',
       }}
     >
-      {/* Top Header Row */}
+      {/* Top Header Row matching Figma Image 5: Left title/subtitle + Right New country button & Search side by side */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '16px',
         }}
       >
         <div>
-          <h1 style={{ fontSize: '22px', fontWeight: 700, color: textColor, margin: '0 0 4px 0' }}>
+          <h1 style={{ fontSize: '20px', fontWeight: 700, color: textColor, margin: '0 0 4px 0' }}>
             Service countries
           </h1>
-          <p style={{ fontSize: '13px', color: subtextColor, margin: 0 }}>
+          <p style={{ fontSize: '12.5px', color: subtextColor, margin: 0 }}>
             Add and manage serviced countries
           </p>
         </div>
 
-        {/* + New Country Button */}
-        <button
-          type="button"
-          onClick={() => setShowNewModal(true)}
-          style={{
-            height: '42px',
-            padding: '0 20px',
-            backgroundColor: '#F5C842',
-            border: 'none',
-            borderRadius: '10px',
-            color: '#000000',
-            fontSize: '14px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            boxShadow: '0 4px 12px rgba(245, 200, 66, 0.2)',
-          }}
-        >
-          <Plus size={16} strokeWidth={2.5} />
-          <span>New country</span>
-          <Box2BoxPulsingBadge size={14} inverted={false} />
-        </button>
-      </div>
-
-      {/* Rule 1: Decoupled Search hanging cleanly above table card directly on page background */}
-      <div style={{ maxWidth: '320px', width: '100%' }}>
-        <div
-          style={{
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          <Search
-            size={16}
-            color={subtextColor}
-            style={{ position: 'absolute', left: '14px' }}
-          />
-          <input
-            type="text"
-            placeholder="Search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+        {/* Right Controls: New country button (no '+' sign) + Search Bar side by side */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <button
+            type="button"
+            onClick={() => setShowNewModal(true)}
             style={{
-              width: '100%',
               height: '40px',
-              backgroundColor: isLightMode ? '#FFFFFF' : '#141416',
-              border: `1px solid ${borderColor}`,
-              borderRadius: '10px',
-              padding: '0 14px 0 40px',
+              padding: '0 18px',
+              backgroundColor: '#F5C842',
+              border: 'none',
+              borderRadius: '8px',
+              color: '#000000',
               fontSize: '13px',
-              color: textColor,
-              outline: 'none',
-              boxSizing: 'border-box',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              boxShadow: '0 2px 8px rgba(245, 200, 66, 0.25)',
             }}
-          />
+          >
+            <span>New country</span>
+            <Box2BoxPulsingBadge size={14} inverted={false} />
+          </button>
+
+          {/* Search input directly beside New country button, transparent background per Rule 6 */}
+          <div
+            style={{
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'center',
+              width: '230px',
+            }}
+          >
+            <input
+              type="text"
+              placeholder="Search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              style={{
+                width: '100%',
+                height: '40px',
+                backgroundColor: cardBg,
+                border: `1px solid ${borderColor}`,
+                borderRadius: '8px',
+                padding: '0 36px 0 14px',
+                fontSize: '13px',
+                color: textColor,
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+            />
+            <Search
+              size={15}
+              color={subtextColor}
+              style={{ position: 'absolute', right: '12px', pointerEvents: 'none' }}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Rule 1: Decoupled Table Container exclusively enclosing rows */}
+      {/* Rule 1 & Rule 6: Decoupled Table Container with natural transparent background */}
       <div
         style={{
           width: '100%',
@@ -234,12 +240,12 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
                 fontWeight: 500,
               }}
             >
-              <th style={{ padding: '16px 24px', fontWeight: 500 }}>Country</th>
-              <th style={{ padding: '16px 20px', fontWeight: 500 }}>Users</th>
-              <th style={{ padding: '16px 20px', fontWeight: 500 }}>Share of Total users</th>
-              <th style={{ padding: '16px 20px', fontWeight: 500 }}>Added by</th>
-              <th style={{ padding: '16px 20px', fontWeight: 500 }}>Service status</th>
-              <th style={{ padding: '16px 24px', fontWeight: 500 }}>Allow new intake</th>
+              <th style={{ padding: '15px 24px', fontWeight: 500 }}>Country</th>
+              <th style={{ padding: '15px 20px', fontWeight: 500 }}>Users</th>
+              <th style={{ padding: '15px 20px', fontWeight: 500 }}>Share of Total users</th>
+              <th style={{ padding: '15px 20px', fontWeight: 500 }}>Added by</th>
+              <th style={{ padding: '15px 20px', fontWeight: 500 }}>Service status</th>
+              <th style={{ padding: '15px 24px', fontWeight: 500 }}>Allow new intake</th>
             </tr>
           </thead>
           <tbody>
@@ -256,37 +262,40 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
                   onMouseOver={(e) => (e.currentTarget.style.backgroundColor = isLightMode ? '#F9FAFB' : 'rgba(255, 255, 255, 0.02)')}
                   onMouseOut={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  {/* Country (flag + name) */}
-                  <td style={{ padding: '18px 24px', fontWeight: 600 }}>
+                  {/* Country (actual circular SVG flag + name) */}
+                  <td style={{ padding: '16px 24px', fontWeight: 600 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontSize: '18px' }}>{c.flag}</span>
+                      <CountryFlag country={c.name} size={24} />
                       <span>{c.name}</span>
                     </div>
                   </td>
 
                   {/* Users */}
-                  <td style={{ padding: '18px 20px', color: textColor, fontWeight: 500 }}>
+                  <td style={{ padding: '16px 20px', color: textColor, fontWeight: 500 }}>
                     {c.users.toLocaleString()}
                   </td>
 
                   {/* Share of Total users */}
-                  <td style={{ padding: '18px 20px', color: subtextColor }}>
+                  <td style={{ padding: '16px 20px', color: textColor, fontWeight: 500 }}>
                     {c.share}
                   </td>
 
-                  {/* Added by */}
-                  <td style={{ padding: '18px 20px', color: textColor, fontWeight: 500 }}>
-                    {c.addedBy}
+                  {/* Added by + timestamp underneath (Figma Image 5) */}
+                  <td style={{ padding: '16px 20px' }}>
+                    <div style={{ color: textColor, fontWeight: 500 }}>{c.addedBy}</div>
+                    <div style={{ fontSize: '11px', color: subtextColor, marginTop: '2px' }}>
+                      {c.addedAt}
+                    </div>
                   </td>
 
-                  {/* Service status toggle */}
-                  <td style={{ padding: '18px 20px' }}>
+                  {/* Service status toggle (yellow pill with white circle thumb) */}
+                  <td style={{ padding: '16px 20px' }}>
                     <div
                       onClick={() => handleToggleServiceStatus(c.id)}
                       style={{
-                        width: '42px',
-                        height: '24px',
-                        borderRadius: '12px',
+                        width: '38px',
+                        height: '22px',
+                        borderRadius: '11px',
                         backgroundColor: c.serviceStatus ? '#F5C842' : (isLightMode ? '#E5E7EB' : '#27272A'),
                         position: 'relative',
                         cursor: 'pointer',
@@ -295,27 +304,28 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
                     >
                       <div
                         style={{
-                          width: '18px',
-                          height: '18px',
+                          width: '16px',
+                          height: '16px',
                           borderRadius: '50%',
-                          backgroundColor: c.serviceStatus ? '#000000' : '#FFFFFF',
+                          backgroundColor: '#FFFFFF',
                           position: 'absolute',
                           top: '3px',
-                          left: c.serviceStatus ? '21px' : '3px',
+                          left: c.serviceStatus ? '19px' : '3px',
                           transition: 'left 0.2s',
+                          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.25)',
                         }}
                       />
                     </div>
                   </td>
 
-                  {/* Allow new intake toggle */}
-                  <td style={{ padding: '18px 24px' }}>
+                  {/* Allow new intake toggle (yellow pill with white circle thumb) */}
+                  <td style={{ padding: '16px 24px' }}>
                     <div
                       onClick={() => handleToggleAllowIntake(c.id)}
                       style={{
-                        width: '42px',
-                        height: '24px',
-                        borderRadius: '12px',
+                        width: '38px',
+                        height: '22px',
+                        borderRadius: '11px',
                         backgroundColor: c.allowIntake ? '#F5C842' : (isLightMode ? '#E5E7EB' : '#27272A'),
                         position: 'relative',
                         cursor: 'pointer',
@@ -324,14 +334,15 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
                     >
                       <div
                         style={{
-                          width: '18px',
-                          height: '18px',
+                          width: '16px',
+                          height: '16px',
                           borderRadius: '50%',
-                          backgroundColor: c.allowIntake ? '#000000' : '#FFFFFF',
+                          backgroundColor: '#FFFFFF',
                           position: 'absolute',
                           top: '3px',
-                          left: c.allowIntake ? '21px' : '3px',
+                          left: c.allowIntake ? '19px' : '3px',
                           transition: 'left 0.2s',
+                          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.25)',
                         }}
                       />
                     </div>
@@ -343,15 +354,16 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
         </table>
       </div>
 
-      {/* Rule 1: Decoupled Pagination directly under table card on page background with adjacent chevrons */}
+      {/* Rule 1: Decoupled Pagination directly under table card, chevron buttons RIGHT NEXT to count */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '4px 0',
+          justifyContent: 'flex-start',
+          gap: '16px',
+          padding: '2px 0',
           color: subtextColor,
-          fontSize: '13px',
+          fontSize: '12.5px',
         }}
       >
         <span>1 - {filteredCountries.length} of {filteredCountries.length}</span>
@@ -360,9 +372,9 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
             type="button"
             disabled
             style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
+              width: '28px',
+              height: '28px',
+              borderRadius: '6px',
               backgroundColor: cardBg,
               border: `1px solid ${borderColor}`,
               color: subtextColor,
@@ -373,15 +385,15 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
               opacity: 0.5,
             }}
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={14} />
           </button>
           <button
             type="button"
             disabled
             style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
+              width: '28px',
+              height: '28px',
+              borderRadius: '6px',
               backgroundColor: cardBg,
               border: `1px solid ${borderColor}`,
               color: subtextColor,
@@ -392,7 +404,7 @@ export const CountriesView: React.FC<CountriesViewProps> = ({ isLightMode = fals
               opacity: 0.5,
             }}
           >
-            <ChevronRight size={16} />
+            <ChevronRight size={14} />
           </button>
         </div>
       </div>

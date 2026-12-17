@@ -1,27 +1,80 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
 import { useAdmin } from '@/components/layout/AdminContext';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
 import { ToastNotification } from '@/components/common/ToastNotification';
 import { SelectLocationModal, LocationModalMode } from './modals/SelectLocationModal';
+import { getBranch, updateBranch, type Branch, type BranchInput } from '@/services/branchService';
+import type { GeoPlace } from '@/services/geographyService';
+import { getApiErrorMessage } from '@/lib/api/errors';
+
+const place = (id: string, name: string): GeoPlace => ({ id, name, iso_code: null, country_id: null, state_id: null });
 
 interface EditBranchViewProps {
   branchId?: string;
 }
 
-export const EditBranchView: React.FC<EditBranchViewProps> = ({ branchId = 'br-1' }) => {
+export const EditBranchView: React.FC<EditBranchViewProps> = ({ branchId = '' }) => {
   const router = useRouter();
   const { isLightMode } = useAdmin();
 
-  // Pre-filled form state matching Figma Image 3
-  const [branchName, setBranchName] = useState('Awka warehouse');
-  const [address, setAddress] = useState('13 Ziks avenue. Awka');
-  const [country, setCountry] = useState('Nigeria');
-  const [state, setState] = useState('Anambra');
-  const [city, setCity] = useState('Awka');
+  // Form state, filled from GET /v1/admin/branches/{id}
+  const [original, setOriginal] = useState<Branch | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [branchName, setBranchName] = useState('');
+  const [address, setAddress] = useState('');
+  const [country, setCountry] = useState('');
+  const [state, setState] = useState('');
+  const [city, setCity] = useState('');
+  const [countryPlace, setCountryPlace] = useState<GeoPlace | null>(null);
+  const [statePlace, setStatePlace] = useState<GeoPlace | null>(null);
+  const [cityPlace, setCityPlace] = useState<GeoPlace | null>(null);
+
+  useEffect(() => {
+    if (!branchId) return;
+    let cancelled = false;
+    getBranch(branchId)
+      .then((b) => {
+        if (cancelled) return;
+        setOriginal(b);
+        setBranchName(b.name);
+        setAddress(b.address);
+        setCountry(b.country);
+        setState(b.state);
+        setCity(b.area);
+        setCountryPlace(place(b.country_id, b.country));
+        setStatePlace(place(b.state_id, b.state));
+        setCityPlace(place(b.area_id, b.area));
+      })
+      .catch((err) => !cancelled && setLoadError(getApiErrorMessage(err, 'Could not load this branch.')));
+    return () => {
+      cancelled = true;
+    };
+  }, [branchId]);
+
+  // Only the fields that changed are sent (PATCH)
+  const changes: Partial<BranchInput> = {};
+  if (original) {
+    if (branchName.trim() !== original.name) changes.name = branchName.trim();
+    if (address.trim() !== original.address) changes.address = address.trim();
+    if (countryPlace && countryPlace.id !== original.country_id) changes.country_id = countryPlace.id;
+    if (statePlace && statePlace.id !== original.state_id) changes.state_id = statePlace.id;
+    if (cityPlace && cityPlace.id !== original.area_id) changes.area_id = cityPlace.id;
+  }
+  // Rule 5: active only when everything is filled and something changed
+  const isFormValid =
+    !!original &&
+    !isSaving &&
+    branchName.trim().length > 0 &&
+    address.trim().length > 0 &&
+    !!countryPlace &&
+    !!statePlace &&
+    !!cityPlace &&
+    Object.keys(changes).length > 0;
 
   // Location Modal State
   const [modalMode, setModalMode] = useState<LocationModalMode>('country');
@@ -46,25 +99,27 @@ export const EditBranchView: React.FC<EditBranchViewProps> = ({ branchId = 'br-1
     setIsLocationModalOpen(true);
   };
 
-  const handleSelectLocation = (val: string) => {
-    if (modalMode === 'country') {
-      setCountry(val);
-    } else if (modalMode === 'state') {
-      setState(val);
-    } else if (modalMode === 'city') {
-      setCity(val);
+  const handleUpdateBranch = async () => {
+    if (!isFormValid) return;
+    setIsSaving(true);
+    try {
+      const updated = await updateBranch(branchId, changes);
+      setToast({
+        type: 'success',
+        title: 'Branch Updated',
+        message: `${updated.name} has been updated successfully`,
+      });
+      setTimeout(() => {
+        router.push('/admin-mgt?tab=branches');
+      }, 1200);
+    } catch (err) {
+      setToast({
+        type: 'unavailable',
+        title: 'Branch not updated',
+        message: getApiErrorMessage(err, 'Could not update the branch. Please try again.'),
+      });
+      setIsSaving(false);
     }
-  };
-
-  const handleUpdateBranch = () => {
-    setToast({
-      type: 'success',
-      title: 'Branch Updated',
-      message: `${branchName} has been updated successfully`,
-    });
-    setTimeout(() => {
-      router.push('/admin-mgt');
-    }, 1200);
   };
 
   return (
@@ -265,29 +320,36 @@ export const EditBranchView: React.FC<EditBranchViewProps> = ({ branchId = 'br-1
         </div>
       </div>
 
+      {loadError && (
+        <span role="alert" style={{ fontSize: '13px', color: '#F87171' }}>
+          {loadError}
+        </span>
+      )}
+
       {/* Action Button: Update branch (Figma Image 3) */}
       <div style={{ marginTop: '8px' }}>
         <button
           type="button"
           onClick={handleUpdateBranch}
+          disabled={!isFormValid}
           style={{
             height: '46px',
             padding: '0 28px',
             borderRadius: '8px',
             border: 'none',
-            backgroundColor: yellowColor,
-            color: '#000000',
+            backgroundColor: isFormValid ? yellowColor : isLightMode ? '#E5E7EB' : '#352F17',
+            color: isFormValid ? '#000000' : isLightMode ? '#9CA3AF' : '#736B42',
             fontWeight: 700,
             fontSize: '13px',
-            cursor: 'pointer',
+            cursor: isFormValid ? 'pointer' : 'not-allowed',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            boxShadow: '0 2px 8px rgba(245, 200, 66, 0.25)',
+            boxShadow: isFormValid ? '0 2px 8px rgba(245, 200, 66, 0.25)' : 'none',
             transition: 'all 0.15s ease',
           }}
         >
-          <span>Update branch</span>
+          <span>{isSaving ? 'Saving…' : 'Update branch'}</span>
           <Box2BoxPulsingBadge size={14} inverted={false} />
         </button>
       </div>
@@ -305,6 +367,11 @@ export const EditBranchView: React.FC<EditBranchViewProps> = ({ branchId = 'br-1
           if (c !== undefined) setCountry(c);
           if (s !== undefined) setState(s);
           if (ci !== undefined) setCity(ci);
+        }}
+        onSelectPlace={({ country: c, state: s, city: ci }) => {
+          if (c !== undefined) setCountryPlace(c);
+          if (s !== undefined) setStatePlace(s);
+          if (ci !== undefined) setCityPlace(ci);
         }}
       />
     </div>

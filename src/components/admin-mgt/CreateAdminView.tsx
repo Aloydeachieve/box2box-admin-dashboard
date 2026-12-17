@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
 import { useAdmin } from '@/components/layout/AdminContext';
@@ -8,6 +8,17 @@ import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
 import { ToastNotification } from '@/components/common/ToastNotification';
 import { SelectRoleModal } from './modals/SelectRoleModal';
 import { SelectBranchModal } from './modals/SelectBranchModal';
+import { inviteAdmin, listStaffRoles, roleLabel } from '@/services/adminService';
+import { listBranches } from '@/services/branchService';
+import { getApiErrorMessage } from '@/lib/api/errors';
+
+type Option = { id: string; label: string };
+
+/** "Ada Grace Obi" → first "Ada", last "Grace Obi". The API needs both. */
+const splitName = (full: string) => {
+  const parts = full.trim().split(/\s+/).filter(Boolean);
+  return { first: parts[0] ?? '', last: parts.slice(1).join(' ') };
+};
 
 export const CreateAdminView: React.FC = () => {
   const router = useRouter();
@@ -17,8 +28,42 @@ export const CreateAdminView: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [emailAddress, setEmailAddress] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  // Ids from the API: staff roles (several) and one branch
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [selectedBranches, setSelectedBranches] = useState<string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Choices from the API (GET /v1/admin/staff-roles, GET /v1/admin/branches)
+  const [roleOptions, setRoleOptions] = useState<Option[]>([]);
+  const [branchOptions, setBranchOptions] = useState<Option[]>([]);
+  const [roleLoadMsg, setRoleLoadMsg] = useState('Loading roles…');
+  const [branchLoadMsg, setBranchLoadMsg] = useState('Loading branches…');
+
+  useEffect(() => {
+    let cancelled = false;
+    listStaffRoles()
+      .then((roles) => {
+        if (cancelled) return;
+        setRoleOptions(roles.map((r) => ({ id: r.id, label: roleLabel(r.name) })));
+        setRoleLoadMsg('No roles have been set up yet.');
+      })
+      .catch((err) => !cancelled && setRoleLoadMsg(getApiErrorMessage(err, 'Could not load roles.')));
+    listBranches({ per_page: 100 })
+      .then((data) => {
+        if (cancelled) return;
+        setBranchOptions(
+          data.items.map((b) => ({ id: b.id, label: [b.name, b.area, b.state].filter(Boolean).join(', ') }))
+        );
+        setBranchLoadMsg('No branches yet. Create a branch first.');
+      })
+      .catch((err) => !cancelled && setBranchLoadMsg(getApiErrorMessage(err, 'Could not load branches.')));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const labelsFor = (ids: string[], options: Option[]) =>
+    ids.map((id) => options.find((o) => o.id === id)?.label ?? id).join(', ');
 
   // Modals Visibility State
   const [showRoleModal, setShowRoleModal] = useState(false);
@@ -38,41 +83,67 @@ export const CreateAdminView: React.FC = () => {
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
   const yellowColor = '#F5C842';
 
+  const { first: firstName, last: lastName } = splitName(fullName);
   const isFormFilled =
-    fullName.trim().length > 0 &&
+    !isSaving &&
+    firstName.length > 0 &&
+    lastName.length > 0 &&
     emailAddress.trim().length > 0 &&
     phoneNumber.trim().length > 0 &&
     selectedRoles.length > 0 &&
     selectedBranches.length > 0;
 
-  const handleSaveAndExit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isFormFilled) return;
-
-    setActiveToast({
-      type: 'success',
-      title: 'Admin Created',
-      message: `Admin "${fullName}" created successfully`,
-    });
-    setTimeout(() => {
-      router.push('/admin-mgt');
-    }, 1200);
-  };
-
-  const handleSaveAndContinue = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isFormFilled) return;
-
-    setActiveToast({
-      type: 'success',
-      title: 'Admin Saved',
-      message: `Admin saved. You may now configure another administrator.`,
-    });
+  const resetForm = () => {
     setFullName('');
     setEmailAddress('');
     setPhoneNumber('');
     setSelectedRoles([]);
     setSelectedBranches([]);
+  };
+
+  /** POST /v1/admin/admins: sends the invitation. Returns true when the API accepted it. */
+  const saveAdmin = async () => {
+    if (!isFormFilled) return false;
+    setIsSaving(true);
+    try {
+      await inviteAdmin({
+        first_name: firstName,
+        last_name: lastName,
+        email: emailAddress.trim(),
+        phone_number: phoneNumber.trim(),
+        branch_id: selectedBranches[0],
+        role_ids: selectedRoles,
+      });
+      setActiveToast({
+        type: 'success',
+        title: 'Admin invited',
+        message: `An invitation for ${fullName.trim()} has been queued.`,
+      });
+      return true;
+    } catch (err) {
+      setActiveToast({
+        type: 'unavailable',
+        title: 'Admin not created',
+        message: getApiErrorMessage(err, 'Could not create the admin. Please try again.'),
+      });
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveAndExit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (await saveAdmin()) {
+      setTimeout(() => {
+        router.push('/admin-mgt');
+      }, 1200);
+    }
+  };
+
+  const handleSaveAndContinue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (await saveAdmin()) resetForm();
   };
 
   return (
@@ -130,7 +201,7 @@ export const CreateAdminView: React.FC = () => {
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Full name"
+                placeholder="First and last name"
                 style={{
                   border: 'none',
                   backgroundColor: 'transparent',
@@ -232,7 +303,7 @@ export const CreateAdminView: React.FC = () => {
                     textOverflow: 'ellipsis',
                   }}
                 >
-                  {selectedRoles.length > 0 ? selectedRoles.join(', ') : 'Permissions'}
+                  {selectedRoles.length > 0 ? labelsFor(selectedRoles, roleOptions) : 'Permissions'}
                 </span>
               </div>
               <ChevronDown size={16} color={subtextColor} style={{ flexShrink: 0, marginLeft: '8px' }} />
@@ -264,7 +335,7 @@ export const CreateAdminView: React.FC = () => {
                     textOverflow: 'ellipsis',
                   }}
                 >
-                  {selectedBranches.length > 0 ? selectedBranches.join(', ') : 'Branch'}
+                  {selectedBranches.length > 0 ? labelsFor(selectedBranches, branchOptions) : 'Branch'}
                 </span>
               </div>
               <ChevronDown size={16} color={subtextColor} style={{ flexShrink: 0, marginLeft: '8px' }} />
@@ -315,7 +386,8 @@ export const CreateAdminView: React.FC = () => {
                 boxShadow: 'none',
               }}
             >
-              <span>Save & Exit</span>
+              <span>{isSaving ? 'Saving…' : 'Save & Exit'}</span>
+              <Box2BoxPulsingBadge size={14} inverted={false} />
             </button>
           )}
 
@@ -353,6 +425,8 @@ export const CreateAdminView: React.FC = () => {
         onClose={() => setShowRoleModal(false)}
         isLightMode={isLightMode}
         selectedRoles={selectedRoles}
+        options={roleOptions}
+        emptyMessage={roleLoadMsg}
         onSelectRoles={(roles) => setSelectedRoles(roles)}
       />
 
@@ -362,6 +436,9 @@ export const CreateAdminView: React.FC = () => {
         onClose={() => setShowBranchModal(false)}
         isLightMode={isLightMode}
         selectedBranches={selectedBranches}
+        options={branchOptions}
+        single
+        emptyMessage={branchLoadMsg}
         onSelectBranches={(branches) => setSelectedBranches(branches)}
       />
 

@@ -22,6 +22,7 @@ import {
   ChevronsRight,
 } from 'lucide-react';
 import { LogoutModal } from './modals/LogoutModal';
+import { canSee, useAdminAccess, type SectionId } from '@/lib/auth/permissions';
 
 interface DashboardSidebarProps {
   collapsed: boolean;
@@ -39,6 +40,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   isLightMode = false,
 }) => {
   const router = useRouter();
+  const access = useAdminAccess();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [openDropdowns, setOpenDropdowns] = useState<Record<string, boolean>>({
     users: false,
@@ -223,7 +225,8 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
         {/* Navigation List */}
         <nav style={{ padding: '16px 10px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-          {navMenuItems.map((item) => {
+          {/* Each admin sees only the sections their permissions allow (Super Admin sees all) */}
+          {navMenuItems.filter((item) => canSee(access, item.id as SectionId)).map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             const isOpen = !!openDropdowns[item.id];

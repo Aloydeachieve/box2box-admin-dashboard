@@ -69,6 +69,8 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
       return 'fraud_log';
     }
     if (pathname.startsWith('/account') || pathname.startsWith('/dashboard/account')) return 'account';
+    if (pathname.startsWith('/countries') || pathname.startsWith('/dashboard/countries')) return 'countries';
+    if (pathname.startsWith('/tutorials') || pathname.startsWith('/dashboard/tutorials')) return 'tutorials';
     return 'dashboard';
   };
 
@@ -178,10 +180,10 @@ const DashboardShellInner: React.FC<DashboardShellProps> = ({ children }) => {
     if (pathname.startsWith('/fraud-alert/configuration')) return 'Fraud Alert Configuration';
     if (pathname.startsWith('/fraud-alert')) return 'Fraud Log';
     if (pathname === '/account' || pathname.startsWith('/account')) return 'Account';
-    if (pathname === '/countries' || pathname.startsWith('/countries')) return 'Service countries';
+    if (pathname === '/countries' || pathname.startsWith('/countries')) return 'Countries';
     if (pathname === '/tutorials/new') return 'Upload video';
     if (pathname.startsWith('/tutorials/') && pathname.endsWith('/edit')) return 'Edit video';
-    if (pathname === '/tutorials' || pathname.startsWith('/tutorials')) return 'Manage tutorials';
+    if (pathname === '/tutorials' || pathname.startsWith('/tutorials')) return 'Tutorials';
     if (pathname.startsWith('/support')) return 'Support';
     if (pathname.startsWith('/orders/')) return 'Order details';
     if (pathname === '/orders') return 'Orders';

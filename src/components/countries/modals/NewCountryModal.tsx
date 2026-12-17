@@ -3,30 +3,30 @@
 import React, { useState } from 'react';
 import { X, Search, Check, ChevronDown } from 'lucide-react';
 import { Box2BoxPulsingBadge } from '@/components/common/Box2BoxPulsingBadge';
+import { CountryFlag } from '../CountryFlag';
 
 interface CountryItem {
   name: string;
   code: string;
-  flag: string;
 }
 
 const AVAILABLE_COUNTRIES: CountryItem[] = [
-  { name: 'Albania', code: 'AL', flag: '🇦🇱' },
-  { name: 'Algeria', code: 'DZ', flag: '🇩🇿' },
-  { name: 'Angola', code: 'AO', flag: '🇦🇴' },
-  { name: 'Australia', code: 'AU', flag: '🇦🇺' },
-  { name: 'Austria', code: 'AT', flag: '🇦🇹' },
-  { name: 'Azerbaijan', code: 'AZ', flag: '🇦🇿' },
-  { name: 'Canada', code: 'CA', flag: '🇨🇦' },
-  { name: 'Egypt', code: 'EG', flag: '🇪🇬' },
-  { name: 'Germany', code: 'DE', flag: '🇩🇪' },
-  { name: 'Ghana', code: 'GH', flag: '🇬🇭' },
-  { name: 'Kenya', code: 'KE', flag: '🇰🇪' },
-  { name: 'Nigeria', code: 'NG', flag: '🇳🇬' },
-  { name: 'Rwanda', code: 'RW', flag: '🇷🇼' },
-  { name: 'South Africa', code: 'ZA', flag: '🇿🇦' },
-  { name: 'United Kingdom', code: 'GB', flag: '🇬🇧' },
-  { name: 'United States', code: 'US', flag: '🇺🇸' },
+  { name: 'Albania', code: 'AL' },
+  { name: 'Algeria', code: 'DZ' },
+  { name: 'Angola', code: 'AO' },
+  { name: 'Australia', code: 'AU' },
+  { name: 'Austria', code: 'AT' },
+  { name: 'Azerbaijan', code: 'AZ' },
+  { name: 'Canada', code: 'CA' },
+  { name: 'Egypt', code: 'EG' },
+  { name: 'Germany', code: 'DE' },
+  { name: 'Ghana', code: 'GH' },
+  { name: 'Kenya', code: 'KE' },
+  { name: 'Nigeria', code: 'NG' },
+  { name: 'Rwanda', code: 'RW' },
+  { name: 'South Africa', code: 'ZA' },
+  { name: 'United Kingdom', code: 'GB' },
+  { name: 'United States', code: 'US' },
 ];
 
 interface NewCountryModalProps {
@@ -99,7 +99,7 @@ export const NewCountryModal: React.FC<NewCountryModalProps> = ({
   const borderColor = isLightMode ? '#E5E7EB' : 'rgba(255, 255, 255, 0.08)';
   const textColor = isLightMode ? '#111827' : '#FFFFFF';
   const subtextColor = isLightMode ? '#6B7280' : '#8E8E93';
-  const inputBg = isLightMode ? '#F9FAFB' : '#1A1A1E';
+  const inputBg = isLightMode ? '#F9FAFB' : '#141416';
 
   return (
     <div
@@ -167,22 +167,11 @@ export const NewCountryModal: React.FC<NewCountryModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleFinalSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
-            <label
-              style={{
-                display: 'block',
-                fontSize: '12px',
-                fontWeight: 500,
-                color: subtextColor,
-                marginBottom: '6px',
-              }}
-            >
-              Select country
-            </label>
             <div
               onClick={handleOpenDropdown}
               style={{
                 width: '100%',
-                minHeight: '44px',
+                minHeight: '52px',
                 backgroundColor: inputBg,
                 border: `1px solid ${borderColor}`,
                 borderRadius: '10px',
@@ -196,31 +185,33 @@ export const NewCountryModal: React.FC<NewCountryModalProps> = ({
                 boxSizing: 'border-box',
               }}
             >
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '4px', flex: 1 }}>
                 {selectedCountries.length === 0 ? (
-                  <span style={{ color: subtextColor }}>Select countries...</span>
+                  <span style={{ color: subtextColor, fontSize: '13px' }}>Select country</span>
                 ) : (
-                  selectedCountries.map((cName) => {
-                    const match = AVAILABLE_COUNTRIES.find((c) => c.name === cName);
-                    return (
-                      <span
-                        key={cName}
-                        style={{
-                          backgroundColor: isLightMode ? '#E5E7EB' : 'rgba(255, 255, 255, 0.08)',
-                          padding: '2px 8px',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          fontWeight: 500,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                      >
-                        <span>{match?.flag}</span>
-                        <span>{cName}</span>
-                      </span>
-                    );
-                  })
+                  <>
+                    <span style={{ fontSize: '11px', color: subtextColor, lineHeight: 1.1 }}>Select country</span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                      {selectedCountries.map((cName) => (
+                        <span
+                          key={cName}
+                          style={{
+                            backgroundColor: isLightMode ? '#E5E7EB' : 'rgba(255, 255, 255, 0.08)',
+                            padding: '2px 8px',
+                            borderRadius: '6px',
+                            fontSize: '12px',
+                            fontWeight: 500,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                          }}
+                        >
+                          <CountryFlag country={cName} size={14} />
+                          <span>{cName}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
               <ChevronDown size={16} color={subtextColor} />
@@ -392,8 +383,8 @@ export const NewCountryModal: React.FC<NewCountryModalProps> = ({
                       backgroundColor: isChecked ? 'rgba(245, 200, 66, 0.08)' : 'transparent',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '16px' }}>{c.flag}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <CountryFlag country={c.name} size={20} />
                       <span style={{ fontSize: '13px', color: textColor }}>{c.name}</span>
                     </div>
                     {/* Square Checkbox Indicator to the far right */}

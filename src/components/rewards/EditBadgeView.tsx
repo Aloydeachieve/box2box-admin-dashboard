@@ -100,9 +100,6 @@ export const EditBadgeView: React.FC<EditBadgeViewProps> = ({ badgeId }) => {
           gap: '20px',
         }}
       >
-          gap: '20px',
-        }}
-      >
         {/* CARD 1: Badge Overview */}
         <div
           style={{

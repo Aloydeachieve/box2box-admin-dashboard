@@ -6,7 +6,7 @@ import { EditBranchView } from '@/components/admin-mgt/EditBranchView';
 
 export default function EditBranchPage() {
   const params = useParams();
-  const branchId = typeof params?.id === 'string' ? params.id : 'br-1';
+  const branchId = typeof params?.id === 'string' ? params.id : '';
 
   return <EditBranchView branchId={branchId} />;
 }
