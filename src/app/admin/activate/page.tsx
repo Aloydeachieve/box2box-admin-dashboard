@@ -11,7 +11,7 @@ import { ApiError, getApiErrorMessage } from '@/lib/api/errors';
 import { clearSession } from '@/lib/auth/session';
 
 /**
- * Admin invitation page: https://<dashboard>/admin/activate?token=<64 hex characters>
+ * Admin invitation page: https://<dashboard>/admin/activate#token=<64 hex characters>
  *
  * A Super Admin creates an admin → the backend emails this link (valid 24 hours, one use)
  * → the new admin chooses a password here (POST /v1/admin/activation/complete)
@@ -20,9 +20,24 @@ import { clearSession } from '@/lib/auth/session';
 
 const LINK_PROBLEM = 'This invite link has expired or was already used. Ask your Super Admin to send a new one.';
 
+/**
+ * The backend puts the token after a # (…/admin/activate#token=…), so it never reaches any server
+ * or log. ?token= is still accepted. The token is then removed from the address bar, so it is not
+ * left in the browser history or copied by accident.
+ */
+let readOnce: string | null = null;
 function readToken() {
   if (typeof window === 'undefined') return '';
-  return new URLSearchParams(window.location.search).get('token')?.trim() ?? '';
+  // Remembered, because the address bar is cleared after the first read.
+  if (readOnce) return readOnce;
+  const fromHash = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token');
+  const fromQuery = new URLSearchParams(window.location.search).get('token');
+  const token = (fromHash || fromQuery || '').trim();
+  if (token) {
+    readOnce = token;
+    window.history.replaceState(null, '', window.location.pathname);
+  }
+  return token;
 }
 
 const fieldBox: React.CSSProperties = {
