@@ -20,6 +20,7 @@ import { getApiErrorMessage } from '@/lib/api/errors';
 import {
   listAdmins,
   setAdminEnabled,
+  resendAdminInvitation,
   deleteAdmin,
   adminDisplayName,
   roleLabel,
@@ -244,6 +245,30 @@ export const AdminManagementView: React.FC = () => {
       );
       throw err; // keeps the pop-up open
     }
+  };
+
+  // POST /v1/admin/admins/{id}/invitation/resend (only for admins still "Invited")
+  const handleResendInvite = (admin: AdminAccount) => {
+    setActiveMenuId(null);
+    resendAdminInvitation(admin.id)
+      .then(() => {
+        setToast({
+          type: 'success',
+          title: 'Invite sent again',
+          message: `A new invitation link is on its way to ${admin.email || adminDisplayName(admin)}. Older links no longer work.`,
+        });
+        reloadAdmins();
+      })
+      .catch((err) => {
+        setToast({
+          type: 'unavailable',
+          title: 'Invite not sent',
+          message:
+            (err as { status?: number })?.status === 409
+              ? `${adminDisplayName(admin)} has already activated their account.`
+              : getApiErrorMessage(err, 'Could not resend the invitation.'),
+        });
+      });
   };
 
   // PUT /v1/admin/admins/{id}/enabled
@@ -753,6 +778,34 @@ export const AdminManagementView: React.FC = () => {
                             >
                               Edit
                             </button>
+
+                            {admin.activation_pending && (
+                              <button
+                                type="button"
+                                onClick={() => handleResendInvite(admin)}
+                                style={{
+                                  background: 'none',
+                                  border: 'none',
+                                  textAlign: 'left',
+                                  padding: '8px 12px',
+                                  fontSize: '12.5px',
+                                  color: textColor,
+                                  borderRadius: '6px',
+                                  cursor: 'pointer',
+                                  transition: 'background-color 0.15s ease',
+                                }}
+                                onMouseOver={(e) =>
+                                  (e.currentTarget.style.backgroundColor = isLightMode
+                                    ? '#F3F4F6'
+                                    : 'rgba(255, 255, 255, 0.05)')
+                                }
+                                onMouseOut={(e) =>
+                                  (e.currentTarget.style.backgroundColor = 'transparent')
+                                }
+                              >
+                                Resend invite
+                              </button>
+                            )}
 
                             <button
                               type="button"

@@ -10,6 +10,7 @@ export const ADMIN_ENDPOINTS = {
   list: '/v1/admin/admins',
   one: (adminId: string) => `/v1/admin/admins/${adminId}`,
   enabled: (adminId: string) => `/v1/admin/admins/${adminId}/enabled`,
+  resendInvitation: (adminId: string) => `/v1/admin/admins/${adminId}/invitation/resend`,
   roles: (adminId: string) => `/v1/admin/admins/${adminId}/roles`,
   branch: (adminId: string) => `/v1/admin/admins/${adminId}/branch`,
   activity: (adminId: string) => `/v1/admin/admins/${adminId}/activity`,
@@ -151,6 +152,14 @@ export function getAdmin(adminId: string, signal?: AbortSignal) {
 /** Sends an invitation. The new admin starts inactive until they accept it. */
 export function inviteAdmin(input: AdminInviteInput) {
   return api.post<AdminInviteResult>(ADMIN_ENDPOINTS.list, input);
+}
+
+/**
+ * Sends a fresh invitation email to an admin who has not activated yet (Super Admin only).
+ * Every older invite link stops working. 202 = queued for sending, not proof it was delivered.
+ */
+export function resendAdminInvitation(adminId: string) {
+  return api.post<AdminInviteResult>(ADMIN_ENDPOINTS.resendInvitation(adminId), {});
 }
 
 /** true = active, false = disabled. Invited admins who have not accepted cannot be enabled. */

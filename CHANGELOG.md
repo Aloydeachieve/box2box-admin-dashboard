@@ -1699,6 +1699,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Desktop - Forgot password` (`/forgot-password`)
   - Container card with surrounding thin white line and center vertical dividing line.
 
+## Batch 41 (2026-12-17) - Invite link fix and Resend invite
+
+- `/admin/activate` reads the token from the `#token=` part of the link (as the backend sends it); `?token=` still works. The token is cleared from the address bar after reading.
+- Admin list 3-dots menu: "Resend invite" for admins with status Invited -> `POST /v1/admin/admins/{id}/invitation/resend`. Toast on success; 409 = already activated. Older links stop working.
+
 ## Batch 40 (2026-12-17) - Admin invite page and permission-based menu
 
 - New page `src/app/admin/activate/page.tsx` (`/admin/activate?token=...`): the invited admin chooses a password (12+ characters, confirm box) -> `POST /v1/admin/activation/complete` -> sent to `/login?activated=1` (green "Your account is active" note) -> normal login + Google Authenticator setup. Bad/expired links show a clear message; 429 shows "wait 5 minutes".
